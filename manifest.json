@@ -1,0 +1,23 @@
+{
+  "name": "SABS Hub | JKUAT Digital Museum & Vault",
+  "short_name": "SABS Hub",
+  "description": "Digital Museum, Course Resource Vault & Courtyard Exhibition Hub for JKUAT SABS",
+  "start_url": "/sabs-hub/",
+  "scope": "/sabs-hub/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#006837",
+  "icons": [
+    {
+      "src": "jkuat-logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "jkuat-logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
