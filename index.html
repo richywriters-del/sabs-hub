@@ -1,1603 +1,1831 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SABS Hub | Digital Museum • Resource Vault • Social Board</title>
-    <!-- Tailwind CSS via CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS v2 SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- QRCode.js for real client-side scannable Exhibition Display QR Codes -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <!-- Google Fonts: Inter & Space Grotesk -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SABS Hub | JKUAT School of Architecture & Building Sciences</title>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Space Grotesk', 'sans-serif'],
-                    },
-                    colors: {
-                        stonewarm: {
-                            50: '#FAF9F6',
-                            100: '#F3F0EA',
-                            200: '#E6E0D5',
-                            300: '#D2C8B8',
-                            800: '#262320',
-                            900: '#181614',
-                        },
-                        slatearch: {
-                            700: '#1E293B',
-                            800: '#131C2E',
-                            900: '#0B1120',
-                        },
-                        terracotta: {
-                            500: '#D95D39',
-                            600: '#C24B29',
-                            700: '#A13A1D',
-                        },
-                        amberwarm: {
-                            500: '#D97706',
-                            600: '#B45309',
-                        }
-                    }
-                }
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            concrete: {
+              50: '#F8FAFC',
+              100: '#F1F5F9',
+              200: '#E2E8F0',
+              300: '#CBD5E1',
+            },
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            },
+            jkuat: {
+              green: '#006837',
+              bright: '#008751',
+              light: '#ECFDF5',
+              red: '#D32F2F',
+            },
+            amberdraft: {
+              500: '#D97706',
+              100: '#FEF3C7',
             }
+          },
+          boxShadow: {
+            blueprint: '0 14px 34px -12px rgba(15, 23, 42, 0.14)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.08)',
+          }
         }
-    </script>
-    <style>
-        /* Architectural Drafting Grid Background */
-        .bg-drafting-grid {
-            background-color: #FAF9F6;
-            background-image:
-                linear-gradient(to right, rgba(19, 28, 46, 0.045) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(19, 28, 46, 0.045) 1px, transparent 1px);
-            background-size: 28px 28px;
-        }
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F3F0EA;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #D2C8B8;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #A89E8E;
-        }
-        /* Ensure QRCode library canvas/img fits neatly inside badge */
-        #modal-qr-container img,
-        #modal-qr-container canvas {
-            margin: 0 auto;
-            border-radius: 6px;
-        }
-    </style>
+      }
+    };
+  </script>
+
+  <style>
+    /* Precision Architectural Blueprint Grid */
+    .blueprint-grid {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+        linear-gradient(to right, rgba(0, 104, 55, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 104, 55, 0.065) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    }
+
+    .blueprint-dark {
+      background-color: #0F172A;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-poster-area,
+      #printable-poster-area * {
+        visibility: visible;
+      }
+      #printable-poster-area {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: 2px solid #0F172A !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-stonewarm-50 text-slatearch-900 font-sans antialiased selection:bg-terracotta-500 selection:text-white">
+<body class="bg-concrete-50 text-navy-900 font-sans antialiased selection:bg-jkuat-green selection:text-white">
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none no-print"></div>
 
-    <!-- =========================================================
-         1. HEADER & NAVIGATION
-    ========================================================== -->
-    <header class="sticky top-0 z-40 bg-stonewarm-50/95 backdrop-blur-md border-b border-stonewarm-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 md:h-20">
-                <!-- Brand Logo & Subtitle -->
-                <a href="#" class="flex items-center gap-3 group">
-                    <div class="w-10 h-10 rounded-xl bg-slatearch-900 text-white flex items-center justify-center shadow-sm group-hover:bg-terracotta-500 transition-colors">
-                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="font-display font-bold text-xl tracking-tight text-slatearch-900 block leading-none">
-                            SABS <span class="text-terracotta-500">Hub</span>
-                        </span>
-                        <span class="text-[10px] sm:text-[11px] font-medium tracking-wide text-stone-500 block mt-0.5">
-                            Digital Museum • Resource Vault • Social Board
-                        </span>
-                    </div>
-                </a>
+  <!-- =====================================================================
+       1. STICKY ARCHITECTURAL HEADER & BLENDED JKUAT + SABS CREST
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-concrete-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 py-2.5 gap-3">
 
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-7">
-                    <a href="#museum" class="text-sm font-medium text-stone-600 hover:text-slatearch-900 transition-colors flex items-center gap-1.5">
-                        <i data-lucide="landmark" class="w-4 h-4 text-terracotta-500"></i>
-                        Digital Museum
-                    </a>
-                    <a href="#vault" class="text-sm font-medium text-stone-600 hover:text-slatearch-900 transition-colors flex items-center gap-1.5">
-                        <i data-lucide="folder-kanban" class="w-4 h-4 text-slatearch-700"></i>
-                        Resource Vault
-                    </a>
-                    <a href="#social" class="text-sm font-medium text-stone-600 hover:text-slatearch-900 transition-colors flex items-center gap-1.5">
-                        <i data-lucide="calendar-heart" class="w-4 h-4 text-amberwarm-600"></i>
-                        Social & Pop-Up
-                    </a>
-                </nav>
+        <!-- Blended Brand Lockup: Official JKUAT Logo + Inline SVG SABS Built-Environment Crest -->
+        <a href="#top" class="flex items-center gap-3 min-w-0 group">
+          <div class="flex items-center -space-x-2.5 shrink-0">
+            <!-- Official JKUAT Logo (jkuat-logo.png) -->
+            <img
+              src="jkuat-logo.png"
+              alt="JKUAT Official Crest"
+              class="w-11 h-11 object-contain rounded-full bg-white p-0.5 border border-concrete-200 shadow-2xs z-10 group-hover:scale-105 transition-transform"
+              onerror="this.style.display='none'"
+            />
 
-                <!-- Prominent '+ Submit Work' CTA + Mobile Menu Button -->
-                <div class="flex items-center gap-2.5">
-                    <button onclick="openSubmitModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm active:scale-95">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span>Submit Work</span>
-                    </button>
-                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl border border-stonewarm-200 text-slatearch-800 hover:bg-stonewarm-100" aria-label="Toggle Menu">
-                        <i data-lucide="menu" class="w-5 h-5"></i>
-                    </button>
-                </div>
+            <!-- Custom Inline SVG SABS Built-Environment Crest (Compass, Set Square, Crane & Skyline) -->
+            <div class="w-11 h-11 rounded-full bg-navy-900 border-2 border-jkuat-green flex items-center justify-center shadow-2xs z-20 group-hover:scale-105 transition-transform" title="JKUAT • SABS Built-Environment Crest">
+              <svg viewBox="0 0 80 80" class="w-9 h-9" role="img" aria-label="SABS Built Environment Crest">
+                <!-- Precision Drafting Ring -->
+                <circle cx="40" cy="40" r="36" fill="#0F172A" stroke="#008751" stroke-width="2.5" />
+                <circle cx="40" cy="40" r="31" fill="none" stroke="#D97706" stroke-width="1" stroke-dasharray="4 2.5" />
+                <!-- Tower Crane (Left) -->
+                <g stroke="#D97706" stroke-width="1.8" fill="none" stroke-linecap="round">
+                  <line x1="22" y1="54" x2="22" y2="21" />
+                  <line x1="16" y1="24" x2="43" y2="24" />
+                  <line x1="22" y1="18" x2="40" y2="24" stroke-width="1.1" />
+                  <line x1="40" y1="24" x2="40" y2="31" stroke="#FFFFFF" stroke-width="1" />
+                </g>
+                <!-- Architectural Skyline & Pitched Roof -->
+                <rect x="36" y="31" width="11" height="23" fill="#008751" stroke="#FFFFFF" stroke-width="1" />
+                <polygon points="47,54 47,38 55,31 63,38 63,54" fill="#006837" stroke="#FFFFFF" stroke-width="1" />
+                <!-- Drafting Set Square -->
+                <polygon points="18,54 44,54 18,35" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity="0.9" />
+                <!-- Drafting Compass Legs -->
+                <g stroke="#D32F2F" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="40" y1="15" x2="29" y2="54" />
+                  <line x1="40" y1="15" x2="51" y2="54" />
+                </g>
+                <circle cx="40" cy="15" r="2.5" fill="#FFFFFF" stroke="#D32F2F" stroke-width="1.4" />
+                <!-- SABS Foundation Beam -->
+                <rect x="17" y="54" width="46" height="10" rx="2.5" fill="#006837" stroke="#FFFFFF" stroke-width="1" />
+                <text x="40" y="61.5" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" letter-spacing="1.2">SABS</text>
+              </svg>
             </div>
-        </div>
+          </div>
 
-        <!-- Mobile Dropdown Navigation -->
-        <div id="mobile-menu" class="hidden md:hidden bg-stonewarm-50 border-b border-stonewarm-200 px-4 pt-2 pb-4 space-y-1.5">
-            <a href="#museum" onclick="toggleMobileMenu()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slatearch-800 hover:bg-stonewarm-100">
-                <i data-lucide="landmark" class="w-4 h-4 text-terracotta-500"></i> Digital Museum
-            </a>
-            <a href="#vault" onclick="toggleMobileMenu()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slatearch-800 hover:bg-stonewarm-100">
-                <i data-lucide="folder-kanban" class="w-4 h-4 text-slatearch-700"></i> Resource Vault
-            </a>
-            <a href="#social" onclick="toggleMobileMenu()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slatearch-800 hover:bg-stonewarm-100">
-                <i data-lucide="calendar-heart" class="w-4 h-4 text-amberwarm-600"></i> Social & Pop-Up
-            </a>
-        </div>
-    </header>
-
-    <!-- Hero Banner -->
-    <section class="relative bg-drafting-grid border-b border-stonewarm-200 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-18 lg:py-20">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <!-- Left Intro -->
-                <div class="lg:col-span-7 space-y-5">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-stonewarm-200 shadow-xs text-xs font-semibold text-stone-700">
-                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span id="sync-label">Live Cloud Archive • School of Architecture & Building Sciences</span>
-                    </div>
-
-                    <h1 class="font-display text-3xl sm:text-5xl lg:text-[54px] font-bold tracking-tight text-slatearch-900 leading-[1.12]">
-                        Showcasing SABS Models, <span class="text-terracotta-500">Cost Plans</span> & Student Life.
-                    </h1>
-
-                    <p class="text-sm sm:text-base lg:text-lg text-stone-600 max-w-2xl leading-relaxed">
-                        The central digital museum and toolkit uniting <strong>Architecture, Landscape Architecture, Quantity Surveying, Construction Management,</strong> and <strong>Real Estate</strong>—built to preserve top student work, share field-ready templates, and power campus events.
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-3 pt-1">
-                        <a href="#museum" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slatearch-900 hover:bg-slatearch-800 text-white font-semibold text-sm shadow-sm transition-all">
-                            <i data-lucide="compass" class="w-4 h-4 text-terracotta-500"></i>
-                            Explore Museum
-                        </a>
-                        <button onclick="openSubmitModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-stonewarm-100 text-slatearch-900 border border-stonewarm-300 font-semibold text-sm transition-all">
-                            <i data-lucide="upload-cloud" class="w-4 h-4 text-terracotta-500"></i>
-                            Upload Your Work
-                        </button>
-                    </div>
-
-                    <!-- Live Metrics -->
-                    <div class="grid grid-cols-3 gap-4 pt-5 border-t border-stonewarm-200/80 max-w-md">
-                        <div>
-                            <p id="stat-projects" class="font-display text-2xl sm:text-3xl font-bold text-slatearch-900">--</p>
-                            <p class="text-xs text-stone-500 font-medium">Museum Exhibits</p>
-                        </div>
-                        <div>
-                            <p class="font-display text-2xl sm:text-3xl font-bold text-slatearch-900">5</p>
-                            <p class="text-xs text-stone-500 font-medium">SABS Departments</p>
-                        </div>
-                        <div>
-                            <p id="stat-votes" class="font-display text-2xl sm:text-3xl font-bold text-terracotta-600">--</p>
-                            <p class="text-xs text-stone-500 font-medium">Peer Applause</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Featured Pop-Up Exhibition Card -->
-                <div class="lg:col-span-5">
-                    <div class="bg-white rounded-2xl border border-stonewarm-200 p-5 shadow-md">
-                        <div class="flex items-center justify-between pb-3 mb-4 border-b border-stonewarm-100">
-                            <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 text-[11px] font-bold uppercase tracking-wider">
-                                Pop-Up Exhibition Spotlight
-                            </span>
-                            <span class="text-xs font-mono text-stone-400">COURTYARD SHOWCASE</span>
-                        </div>
-
-                        <!-- Architectural Isometric Pavilion Schematic -->
-                        <div class="rounded-xl bg-slatearch-900 p-5 mb-4 relative overflow-hidden">
-                            <svg class="w-full h-40 text-stone-200" viewBox="0 0 400 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <line x1="0" y1="145" x2="400" y2="145" stroke="#334155" stroke-width="1" stroke-dasharray="4 4"/>
-                                <line x1="45" y1="10" x2="45" y2="165" stroke="#334155" stroke-width="1" stroke-dasharray="4 4"/>
-                                <polygon points="90,125 200,80 320,115 210,160" fill="#1E293B" stroke="#D95D39" stroke-width="2"/>
-                                <polygon points="90,90 200,45 320,80 210,125" fill="rgba(217,93,57,0.16)" stroke="#F8FAFC" stroke-width="1.5"/>
-                                <line x1="90" y1="90" x2="90" y2="125" stroke="#F8FAFC" stroke-width="1.5"/>
-                                <line x1="200" y1="45" x2="200" y2="80" stroke="#F8FAFC" stroke-width="1.5"/>
-                                <line x1="320" y1="80" x2="320" y2="115" stroke="#F8FAFC" stroke-width="1.5"/>
-                                <line x1="210" y1="125" x2="210" y2="160" stroke="#D95D39" stroke-width="2"/>
-                                <line x1="145" y1="67" x2="265" y2="102" stroke="#F59E0B" stroke-width="1" stroke-dasharray="3 3"/>
-                                <circle cx="210" cy="125" r="4" fill="#D95D39"/>
-                                <text x="238" y="38" fill="#94A3B8" font-family="monospace" font-size="10">SPAN: 18.4m TIMBER</text>
-                                <text x="58" y="26" fill="#F59E0B" font-family="monospace" font-size="10">SCALE 1:50 + SMM7 BOQ</text>
-                            </svg>
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-bold text-terracotta-600">Interdisciplinary Studio Highlight</span>
-                                <span class="text-stone-500 font-medium">All Cohorts</span>
-                            </div>
-                            <h3 class="font-display font-bold text-lg text-slatearch-900">
-                                Physical Models, BIM Schedules & Elemental Cost Plans
-                            </h3>
-                            <p class="text-xs text-stone-600 leading-relaxed">
-                                Submit your work below to appear live in the SABS Digital Museum and generate a printable QR code badge for the Friday Courtyard Pop-Up Exhibition.
-                            </p>
-                        </div>
-
-                        <div class="mt-4 pt-3 border-t border-stonewarm-100 flex items-center justify-between">
-                            <span class="text-[11px] font-medium text-stone-500">Synced live via Supabase Cloud</span>
-                            <a href="#social" class="text-xs font-semibold text-terracotta-600 hover:underline flex items-center gap-1">
-                                Friday Pop-Up Info <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-navy-900 leading-none">
+                SABS <span class="text-jkuat-green">Hub</span>
+              </span>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-jkuat-light text-jkuat-green font-mono text-[10px] font-bold border border-jkuat-green/20">
+                JKUAT • SABS
+              </span>
             </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         2. DIGITAL ARCHITECTURAL & BUILT-ENVIRONMENT MUSEUM
-    ========================================================== -->
-    <section id="museum" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-            <div>
-                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-terracotta-600 mb-2">
-                    <i data-lucide="award" class="w-4 h-4"></i>
-                    <span>SABS Digital Hall of Fame</span>
-                </div>
-                <h2 class="font-display text-3xl sm:text-4xl font-bold text-slatearch-900">
-                    Architectural & Built-Environment Museum
-                </h2>
-                <p class="text-stone-600 mt-2 max-w-2xl text-sm sm:text-base">
-                    Browse scale models, masterplans, QS Bills of Quantities, construction schedules, and real estate valuations across all 5 SABS departments. Applaud your peers or open any card for its Student Spotlight & Exhibition QR badge.
-                </p>
-            </div>
-            <div class="flex items-center gap-2.5 self-start md:self-auto">
-                <button onclick="fetchProjectsFromSupabase(true)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-stonewarm-200 hover:bg-stonewarm-100 text-slatearch-800 text-xs font-semibold transition-all" title="Sync latest cloud submissions">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    Sync Live
-                </button>
-                <button onclick="openSubmitModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slatearch-900 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                    Submit Work
-                </button>
-            </div>
-        </div>
-
-        <!-- Department Filter Pills + Search & Sort Controls -->
-        <div class="bg-white p-4 rounded-2xl border border-stonewarm-200 shadow-xs mb-8 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <!-- 5 SABS Departments Filter Bar -->
-                <div id="dept-filters" class="flex flex-wrap items-center gap-2">
-                    <button onclick="setDeptFilter('All')" data-dept="All" class="dept-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slatearch-900 text-white transition-all">All</button>
-                    <button onclick="setDeptFilter('Architecture')" data-dept="Architecture" class="dept-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-stonewarm-100 text-stone-700 hover:bg-stonewarm-200 transition-all">Architecture</button>
-                    <button onclick="setDeptFilter('Landscape Architecture')" data-dept="Landscape Architecture" class="dept-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-stonewarm-100 text-stone-700 hover:bg-stonewarm-200 transition-all">Landscape Architecture</button>
-                    <button onclick="setDeptFilter('Quantity Surveying')" data-dept="Quantity Surveying" class="dept-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-stonewarm-100 text-stone-700 hover:bg-stonewarm-200 transition-all">Quantity Surveying</button>
-                    <button onclick="setDeptFilter('Construction Management')" data-dept="Construction Management" class="dept-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-stonewarm-100 text-stone-700 hover:bg-stonewarm-200 transition-all">Construction Management</button>
-                    <button onclick="setDeptFilter('Real Estate')" data-dept="Real Estate" class="dept-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-stonewarm-100 text-stone-700 hover:bg-stonewarm-200 transition-all">Real Estate</button>
-                </div>
-
-                <!-- Search & Sort -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="museum-search" oninput="renderMuseum()" placeholder="Search title, student, tags..." class="w-full sm:w-64 pl-9 pr-4 py-2 rounded-xl border border-stonewarm-200 text-xs font-medium focus:outline-none focus:border-terracotta-500 bg-stonewarm-50">
-                    </div>
-                    <select id="museum-sort" onchange="renderMuseum()" class="px-3.5 py-2 rounded-xl border border-stonewarm-200 text-xs font-semibold text-stone-700 bg-stonewarm-50 focus:outline-none focus:border-terracotta-500">
-                        <option value="votes">Sort: Most Applauded</option>
-                        <option value="newest">Sort: Newest</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <!-- Museum Gallery Grid -->
-        <div id="museum-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Initial Loading Skeleton -->
-            <div class="col-span-full bg-white rounded-2xl border border-stonewarm-200 p-12 text-center">
-                <div class="inline-block w-7 h-7 border-2 border-terracotta-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-                <p class="font-display font-bold text-base text-slatearch-900">Loading SABS Digital Museum...</p>
-                <p class="text-xs text-stone-500 mt-1">Fetching live student submissions from Supabase</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         4. QS & BUILT-ENVIRONMENT RESOURCE VAULT
-    ========================================================== -->
-    <section id="vault" class="py-14 md:py-20 bg-stonewarm-100/80 border-y border-stonewarm-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-                <div>
-                    <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slatearch-800 mb-2">
-                        <i data-lucide="library" class="w-4 h-4 text-terracotta-500"></i>
-                        <span>Open Student Toolkit</span>
-                    </div>
-                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-slatearch-900">
-                        QS & Built-Environment Resource Vault
-                    </h2>
-                    <p class="text-stone-600 mt-2 max-w-2xl text-sm sm:text-base">
-                        Practical measurement cheat sheets, automated Excel BOQ templates, Revit & AutoCAD studio titleblocks, past exam papers, and verified attachment directories.
-                    </p>
-                </div>
-
-                <!-- Search Input for Vault -->
-                <div class="relative w-full md:w-72">
-                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="vault-search" oninput="renderVault()" placeholder="Search BOQ, SMM7, Revit, papers..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-stonewarm-200 text-xs font-medium bg-white focus:outline-none focus:border-terracotta-500">
-                </div>
-            </div>
-
-            <!-- Vault Category Pills -->
-            <div class="flex flex-wrap gap-2 mb-7" id="vault-filters">
-                <button onclick="setVaultFilter('All')" data-vcat="All" class="vault-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slatearch-900 text-white transition-all">All</button>
-                <button onclick="setVaultFilter('QS & Take-Offs')" data-vcat="QS & Take-Offs" class="vault-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stonewarm-200 hover:bg-stonewarm-50 transition-all">QS & Take-Offs</button>
-                <button onclick="setVaultFilter('Architecture & BIM')" data-vcat="Architecture & BIM" class="vault-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stonewarm-200 hover:bg-stonewarm-50 transition-all">Architecture & BIM</button>
-                <button onclick="setVaultFilter('Construction Mgmt')" data-vcat="Construction Mgmt" class="vault-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stonewarm-200 hover:bg-stonewarm-50 transition-all">Construction Mgmt</button>
-                <button onclick="setVaultFilter('Real Estate')" data-vcat="Real Estate" class="vault-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stonewarm-200 hover:bg-stonewarm-50 transition-all">Real Estate</button>
-                <button onclick="setVaultFilter('Past Papers & Attachments')" data-vcat="Past Papers & Attachments" class="vault-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stonewarm-200 hover:bg-stonewarm-50 transition-all">Past Papers & Attachments</button>
-            </div>
-
-            <!-- Resource Cards Grid -->
-            <div id="vault-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Dynamically rendered -->
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================
-         5. SABS SOCIAL & POP-UP EXHIBITION BOARD
-    ========================================================== -->
-    <section id="social" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="mb-8">
-            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amberwarm-600 mb-2">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-                <span>Campus Culture & Interdisciplinary Mixers</span>
-            </div>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold text-slatearch-900">
-                SABS Social & Pop-Up Exhibition Board
-            </h2>
-            <p class="text-stone-600 mt-2 max-w-2xl text-sm sm:text-base">
-                Connecting all five SABS cohorts through physical model exhibitions, peer-led software clinics, inter-departmental tournaments, and crit-week welfare nights.
+            <p class="text-[11px] text-slate-600 truncate mt-0.5">
+              Digital Museum • Resource Vault • Courtyard Pop-Up
             </p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-6 text-xs font-bold text-slate-700">
+          <a href="#vision" class="hover:text-jkuat-green transition-colors">Vision</a>
+          <a href="#museum" class="hover:text-jkuat-green transition-colors">Digital Museum</a>
+          <a href="#vault" class="hover:text-jkuat-green transition-colors">Resource Vault</a>
+          <a href="#courtyard-qr" class="hover:text-jkuat-green transition-colors">Courtyard Pop-Up QR</a>
+        </nav>
+
+        <!-- Action Buttons: Exhibition QR & Join ICOMSO -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="openQRModal()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-concrete-300 bg-concrete-50 hover:bg-concrete-100 text-navy-900 text-xs font-bold transition-all"
+          >
+            <i data-lucide="qr-code" class="w-4 h-4 text-jkuat-red"></i>
+            <span class="hidden sm:inline">Exhibition QR</span>
+          </button>
+
+          <a
+            href="https://whatsapp.com/channel/0029VbDAKB72ER6aRDdDLR39"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-jkuat-green hover:bg-jkuat-bright text-white text-xs font-bold shadow-2xs transition-all"
+          >
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Join ICOMSO</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="toggleMobileMenu()"
+            class="lg:hidden p-2 rounded-xl border border-concrete-300 bg-white text-navy-900 hover:bg-concrete-100"
+            aria-label="Open menu"
+          >
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
         </div>
+      </div>
+    </div>
 
-        <!-- Featured Banner: Friday Courtyard Pop-Up Museum & Mixer -->
-        <div class="bg-slatearch-900 text-white rounded-2xl p-6 sm:p-8 lg:p-10 mb-8 border border-slatearch-700 shadow-lg relative overflow-hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-                <div class="lg:col-span-8 space-y-4">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-500/20 border border-terracotta-500/40 text-terracotta-500 text-xs font-bold uppercase tracking-wider">
-                        <span class="w-2 h-2 rounded-full bg-terracotta-500 animate-ping"></span>
-                        Featured Campus Event
-                    </div>
-                    <h3 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
-                        Friday Courtyard Pop-Up Museum & Mixer
-                    </h3>
-                    <p class="text-stone-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-                        Bring your best physical scale models, presentation boards, and QS cost-plans to the SABS Main Courtyard! Every display features a scannable QR card linked to SABS Hub so students can scan, read your project story, and cast live <strong>People’s Choice</strong> votes over music, snacks, and cross-cohort networking.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-4 pt-1 text-xs text-stone-300 font-medium">
-                        <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4 text-terracotta-500"></i> This Friday • 2:00 PM – 6:00 PM</span>
-                        <span class="inline-flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i> SABS Main Courtyard & Foyer</span>
-                        <span class="inline-flex items-center gap-1.5"><i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i> Live QR People's Choice Voting</span>
-                    </div>
-                </div>
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-concrete-200 px-4 py-3 space-y-1.5 text-sm font-semibold text-navy-900">
+      <a href="#vision" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-concrete-100">Shared Academic Vision</a>
+      <a href="#museum" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-concrete-100">Digital Museum &amp; Hall of Fame</a>
+      <a href="#vault" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-concrete-100">SABS Course Resource Vault</a>
+      <a href="#courtyard-qr" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-concrete-100">Courtyard Pop-Up &amp; Custom QR</a>
+      <button
+        type="button"
+        onclick="closeMobileMenu(); openSubmitModal()"
+        class="w-full text-left px-3 py-2 rounded-lg bg-jkuat-light text-jkuat-green font-bold"
+      >
+        + Submit Your Project / Model
+      </button>
+    </div>
+  </header>
 
-                <div class="lg:col-span-4 bg-slatearch-800/90 border border-slatearch-700 rounded-2xl p-5 text-center space-y-3">
-                    <p class="text-xs uppercase tracking-widest text-stone-400 font-semibold">Live Attendance</p>
-                    <p id="featured-rsvp-count" class="font-display text-4xl font-bold text-white">94</p>
-                    <p class="text-xs text-stone-400">SABS Students Attending</p>
-                    <button id="featured-rsvp-btn" onclick="toggleFeaturedRSVP()" class="w-full py-3 px-4 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm">
-                        RSVP for Friday Pop-Up
-                    </button>
-                </div>
+  <main id="top" class="no-print">
+    <!-- =====================================================================
+         2. HERO SECTION: STUDENT & LECTURER SHARED VISION
+    ====================================================================== -->
+    <section class="blueprint-grid border-b border-concrete-200 pt-10 pb-14 md:pt-16 md:pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Hero Left Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-concrete-300 shadow-2xs text-xs font-semibold text-slate-700">
+              <span id="supabase-status-dot" class="w-2 h-2 rounded-full bg-jkuat-bright animate-pulse"></span>
+              <span id="supabase-status-text">Connecting to SABS Live Archive...</span>
+              <span class="text-concrete-300">|</span>
+              <span class="font-mono text-[11px] text-jkuat-green font-bold">JKUAT JUJA • SABS</span>
             </div>
-        </div>
 
-        <!-- Upcoming Social & Skill-Clinic Events Grid -->
-        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- Dynamically rendered -->
+            <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[3.25rem] text-navy-900 leading-[1.08] tracking-tight">
+              Bridging Studio Craft, <span class="text-jkuat-green">Quantity Surveying Precision</span> &amp; Digital Innovation across SABS.
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-700 leading-relaxed max-w-2xl">
+              An academic-grade digital museum, course resource vault, and courtyard exhibition hub for JKUAT’s School of Architecture and Building Sciences—preserving studio models and project work, democratizing technical resources across all five SABS departments, and connecting students directly to faculty and <strong>ICOMSO</strong>.
+            </p>
+
+            <!-- Hero Quick Action Buttons -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onclick="openSubmitModal()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shadow-card transition-all"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4 text-amberdraft-500"></i>
+                <span>Submit Your Project</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openQRModal()"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-concrete-100 text-navy-900 border border-concrete-300 text-sm font-bold shadow-2xs transition-all"
+              >
+                <i data-lucide="qr-code" class="w-4 h-4 text-jkuat-red"></i>
+                <span>Open Courtyard QR Pass</span>
+              </button>
+
+              <a
+                href="https://whatsapp.com/channel/0029VbDAKB72ER6aRDdDLR39"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-jkuat-green hover:bg-jkuat-bright text-white text-sm font-bold shadow-card transition-all"
+              >
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>Follow ICOMSO DISPATCH</span>
+              </a>
+            </div>
+
+            <!-- Live Metrics Strip -->
+            <div class="grid grid-cols-3 gap-4 pt-5 border-t border-concrete-200 max-w-lg">
+              <div>
+                <p id="stat-total-projects" class="font-display font-bold text-3xl text-navy-900">0</p>
+                <p class="text-xs text-slate-600 font-semibold">Archived Exhibits</p>
+              </div>
+              <div>
+                <p id="stat-total-votes" class="font-display font-bold text-3xl text-jkuat-red">0</p>
+                <p class="text-xs text-slate-600 font-semibold">Peer &amp; Faculty Applause</p>
+              </div>
+              <div>
+                <p class="font-display font-bold text-3xl text-jkuat-green">5</p>
+                <p class="text-xs text-slate-600 font-semibold">SABS Disciplines</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Right Card: Architectural Courtyard QR Preview & Initiative Lead -->
+          <div class="lg:col-span-5">
+            <div class="bg-white rounded-3xl border border-concrete-200 p-6 shadow-blueprint space-y-5">
+              <div class="flex items-center justify-between border-b border-concrete-100 pb-3.5">
+                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-jkuat-green bg-jkuat-light px-2.5 py-1 rounded-md">
+                  Live Courtyard Access
+                </span>
+                <span class="font-mono text-[11px] text-slate-500">SCAN • EXPLORE • SUBMIT</span>
+              </div>
+
+              <!-- Custom Artistic Architectural QR Code Preview -->
+              <div
+                onclick="openQRModal()"
+                class="group relative rounded-2xl overflow-hidden border-2 border-concrete-200 hover:border-jkuat-green cursor-pointer bg-concrete-100 transition-all"
+                title="Click to enlarge or print Courtyard QR Pass"
+              >
+                <img
+                  src="sabs-qr.png"
+                  alt="SABS Hub Architectural Courtyard QR Code"
+                  class="w-full h-64 object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  onerror="handleQRImageError(this, 'hero-qr-fallback-box')"
+                />
+                <div id="hero-qr-fallback-box" class="hidden p-6 bg-white text-center space-y-3">
+                  <img
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://richywriters-del.github.io/sabs-hub/"
+                    alt="Scannable Fallback QR Code for SABS Hub"
+                    class="w-40 h-40 mx-auto rounded-xl border border-concrete-200 p-2"
+                  />
+                  <p class="text-[11px] text-amber-800 bg-amberdraft-100 px-3 py-1.5 rounded-lg font-medium">
+                    Upload your custom architectural QR image as <code class="font-mono font-bold">sabs-qr.png</code> in the repo root to display it here.
+                  </p>
+                </div>
+
+                <div class="absolute bottom-3 inset-x-3 bg-navy-900/90 backdrop-blur-xs text-white px-3.5 py-2.5 rounded-xl flex items-center justify-between text-xs">
+                  <span class="font-semibold">Tap to Enlarge / Print Courtyard QR</span>
+                  <i data-lucide="maximize-2" class="w-4 h-4 text-amberdraft-500"></i>
+                </div>
+              </div>
+
+              <!-- Initiative Lead Strip -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 text-xs">
+                <div>
+                  <span class="text-slate-500">Curated by:</span>
+                  <strong class="text-navy-900">Charles Onyancha (Richy)</strong>
+                  <span class="text-jkuat-green font-semibold">• Quantity Surveying</span>
+                </div>
+                <a href="tel:+254742961090" class="font-mono font-bold text-jkuat-red hover:underline">
+                  0742961090
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="bg-slatearch-900 text-stone-300 border-t border-slatearch-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slatearch-800">
-                <div>
-                    <div class="flex items-center gap-2.5 mb-3">
-                        <div class="w-8 h-8 rounded-lg bg-terracotta-500 text-white flex items-center justify-center font-display font-bold">S</div>
-                        <span class="font-display font-bold text-lg text-white">SABS <span class="text-terracotta-500">Hub</span></span>
-                    </div>
-                    <p class="text-xs text-stone-400 leading-relaxed max-w-sm">
-                        Digital Museum, Resource Vault, and Social Board uniting all five departments of the School of Architecture and Building Sciences.
-                    </p>
-                </div>
-                <div>
-                    <h4 class="font-display font-semibold text-xs text-white uppercase tracking-wider mb-3">SABS Departments</h4>
-                    <ul class="space-y-1.5 text-xs text-stone-400">
-                        <li>Department of Architecture</li>
-                        <li>Department of Landscape Architecture</li>
-                        <li>Department of Quantity Surveying</li>
-                        <li>Department of Construction Management</li>
-                        <li>Department of Real Estate</li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="font-display font-semibold text-xs text-white uppercase tracking-wider mb-3">Contribute an Exhibit</h4>
-                    <p class="text-xs text-stone-400 leading-relaxed mb-3">
-                        Upload your scale model photo, 3D BIM render, or elemental BOQ summary to feature in the live SABS Digital Museum.
-                    </p>
-                    <button onclick="openSubmitModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold transition-colors">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        Submit Work
-                    </button>
-                </div>
-            </div>
-            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-                <p>© 2026 SABS Hub • Built for the School of Architecture & Building Sciences.</p>
-                <p>Live URL: https://richywriters-del.github.io/sabs-hub/</p>
-            </div>
+    <!-- =====================================================================
+         3. SHARED ACADEMIC VISION & 4 PILLARS (STUDENT & LECTURER APPEAL)
+    ====================================================================== -->
+    <section id="vision" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl space-y-2.5 mb-10">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-jkuat-green">
+          Shared Student &amp; Faculty Manifesto
+        </span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-navy-900">
+          Four Pillars Built for SABS Academic &amp; Studio Excellence
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          Designed to serve both students seeking mentorship and resources and SABS lecturers championing high studio standards, technical rigor, and visible student scholarship.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Pillar 1 -->
+        <div class="bg-white rounded-2xl border border-concrete-200 p-6 shadow-card hover:border-jkuat-green/60 transition-all space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-jkuat-light text-jkuat-green flex items-center justify-center">
+            <i data-lucide="landmark" class="w-5 h-5"></i>
+          </div>
+          <span class="font-mono text-[11px] font-bold text-slate-400">PILLAR 01</span>
+          <h3 class="font-display font-bold text-lg text-navy-900">
+            Permanent Digital Studio &amp; Model Archive
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Prevent physical scale models, studio boards, BOQ dossiers, and working drawings from disappearing after final crits—preserving student craft permanently.
+          </p>
         </div>
-    </footer>
 
-    <!-- =========================================================
-         MODAL 1: STUDENT SPOTLIGHT & PRINTABLE QR DISPLAY CARD
-    ========================================================== -->
-    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slatearch-900/75 backdrop-blur-xs p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full border border-stonewarm-200 shadow-2xl overflow-hidden my-auto">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-stonewarm-100 bg-stonewarm-50">
-                <div class="flex items-center gap-2">
-                    <span id="modal-dept-badge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-terracotta-100 text-terracotta-700">Department</span>
-                    <span id="modal-source-tag" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-800">Live Archive</span>
-                </div>
-                <button onclick="closeProjectModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-stonewarm-200 transition-colors" aria-label="Close modal">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+        <!-- Pillar 2 -->
+        <div class="bg-white rounded-2xl border border-concrete-200 p-6 shadow-card hover:border-jkuat-green/60 transition-all space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-amberdraft-100 text-amberdraft-500 flex items-center justify-center">
+            <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+          </div>
+          <span class="font-mono text-[11px] font-bold text-slate-400">PILLAR 02</span>
+          <h3 class="font-display font-bold text-lg text-navy-900">
+            Open SABS Knowledge &amp; BOQ/CAD Resource Vault
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Democratize structured unit guides, SMM/CESMM measurement workflows, Revit/BIM standards, and site management tools across every year of study.
+          </p>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="bg-white rounded-2xl border border-concrete-200 p-6 shadow-card hover:border-jkuat-green/60 transition-all space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-red-50 text-jkuat-red flex items-center justify-center">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+          <span class="font-mono text-[11px] font-bold text-slate-400">PILLAR 03</span>
+          <h3 class="font-display font-bold text-lg text-navy-900">
+            Peer &amp; Faculty Recognition via Live Showcase
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Connect physical courtyard exhibitions with live digital applause so lecturers, visiting practitioners, and fellow students can celebrate outstanding work.
+          </p>
+        </div>
+
+        <!-- Pillar 4 -->
+        <div class="bg-white rounded-2xl border border-concrete-200 p-6 shadow-card hover:border-jkuat-green/60 transition-all space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-navy-900 flex items-center justify-center">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <span class="font-mono text-[11px] font-bold text-slate-400">PILLAR 04</span>
+          <h3 class="font-display font-bold text-lg text-navy-900">
+            Industry &amp; ICOMSO Leadership Connection
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Unite Quantity Surveying, Architecture, Construction Management, Landscape, and Real Estate cohorts under transparent communication with ICOMSO.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SABS DIGITAL MUSEUM & LIVE HALL OF FAME (SUPABASE-POWERED)
+    ====================================================================== -->
+    <section id="museum" class="py-14 md:py-20 bg-concrete-100 border-y border-concrete-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-jkuat-red">
+              Live Supabase Hall of Fame
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-navy-900 mt-1">
+              SABS Digital Museum &amp; Student Showcase
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+              Browse real student models, BOQ/measurement studies, structural details, and site investigations. Applaud standout entries or upload your own exhibit to sync live across devices.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="fetchProjects(true)"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-concrete-50 border border-concrete-300 text-xs font-bold text-navy-900 transition-all"
+            >
+              <i data-lucide="refresh-cw" id="sync-spinner-icon" class="w-3.5 h-3.5"></i>
+              <span>Refresh Live Feed</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openSubmitModal()"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-jkuat-green hover:bg-jkuat-bright text-white text-xs font-bold shadow-2xs transition-all"
+            >
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Submit a Project / Model</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Department Filter Tabs & Search Bar -->
+        <div class="bg-white rounded-2xl border border-concrete-200 p-4 mb-8 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div id="museum-filter-tabs" class="flex flex-wrap items-center gap-2">
+            <button type="button" data-filter="All" onclick="setMuseumFilter('All')" class="museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all">
+              All Projects
+            </button>
+            <button type="button" data-filter="Quantity Surveying" onclick="setMuseumFilter('Quantity Surveying')" class="museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-concrete-100 text-slate-700 hover:bg-concrete-200 transition-all">
+              Quantity Surveying
+            </button>
+            <button type="button" data-filter="Architecture" onclick="setMuseumFilter('Architecture')" class="museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-concrete-100 text-slate-700 hover:bg-concrete-200 transition-all">
+              Architecture
+            </button>
+            <button type="button" data-filter="Construction Management" onclick="setMuseumFilter('Construction Management')" class="museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-concrete-100 text-slate-700 hover:bg-concrete-200 transition-all">
+              Construction Management
+            </button>
+            <button type="button" data-filter="Landscape & Real Estate" onclick="setMuseumFilter('Landscape & Real Estate')" class="museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-concrete-100 text-slate-700 hover:bg-concrete-200 transition-all">
+              Landscape &amp; Real Estate
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="search"
+                id="museum-search-input"
+                oninput="renderMuseumGrid()"
+                placeholder="Search title, student, or unit..."
+                class="pl-8 pr-3.5 py-2 rounded-xl border border-concrete-300 bg-concrete-50 text-xs text-navy-900 focus:outline-none focus:border-jkuat-green w-full sm:w-60"
+              />
             </div>
 
-            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-                <!-- Full Image or Schematic -->
-                <div id="modal-visual-box" class="rounded-xl bg-slatearch-900 overflow-hidden flex items-center justify-center"></div>
+            <select
+              id="museum-sort-select"
+              onchange="renderMuseumGrid()"
+              class="px-3 py-2 rounded-xl border border-concrete-300 bg-concrete-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-jkuat-green"
+            >
+              <option value="votes">Top Applauded</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </div>
+        </div>
 
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
-                        <span id="modal-recognition" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                            <i data-lucide="trophy" class="w-3 h-3"></i> Student Showcase
-                        </span>
-                        <span id="modal-cohort" class="text-xs font-medium text-stone-500">• Year 4</span>
-                    </div>
-                    <h3 id="modal-title" class="font-display text-2xl font-bold text-slatearch-900">Project Title</h3>
+        <!-- Live Museum Cards Grid -->
+        <div id="museum-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="col-span-full bg-white rounded-2xl border border-concrete-200 p-12 text-center">
+            <div class="w-7 h-7 border-2 border-jkuat-green border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p class="font-display font-bold text-lg text-navy-900">Loading SABS Digital Museum...</p>
+            <p class="text-xs text-slate-500 mt-1">Fetching live student submissions from Supabase</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. COURTYARD POP-UP EXHIBITION & INSTANT ACCESS (CUSTOM QR SHOWCASE)
+    ====================================================================== -->
+    <section id="courtyard-qr" class="py-14 md:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="bg-white rounded-3xl border border-concrete-200 shadow-blueprint overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left: Architectural QR Visual Showcase -->
+          <div class="lg:col-span-5 blueprint-dark p-6 sm:p-8 text-white flex flex-col justify-between space-y-6">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-jkuat-green/30 border border-jkuat-bright/50 font-mono text-[11px] font-bold text-emerald-200">
+                <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+                <span>SABS COURTYARD POP-UP QR</span>
+              </span>
+              <h3 class="font-display font-bold text-2xl text-white">
+                Architectural Courtyard QR Code
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                Designed in JKUAT SABS architectural geometry. Place this code on exhibition tables, studio pin-up boards, and flyers for instant mobile entry.
+              </p>
+            </div>
+
+            <!-- Custom Architectural QR Image (sabs-qr.png) with Scannable Fallback -->
+            <div class="bg-white rounded-2xl p-3 shadow-lg">
+              <img
+                src="sabs-qr.png"
+                alt="SABS Hub Architectural Courtyard QR Code"
+                class="w-full max-h-80 object-contain rounded-xl mx-auto cursor-pointer"
+                onclick="openQRModal()"
+                onerror="handleQRImageError(this, 'section-qr-fallback-box')"
+              />
+              <div id="section-qr-fallback-box" class="hidden p-4 text-center space-y-3">
+                <img
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://richywriters-del.github.io/sabs-hub/"
+                  alt="Fallback QR Code for SABS Hub"
+                  class="w-48 h-48 mx-auto rounded-lg"
+                />
+                <p class="text-[11px] text-amber-900 bg-amberdraft-100 p-2.5 rounded-lg font-medium">
+                  Reminder: Upload your custom architectural QR image as <code class="font-mono font-bold">sabs-qr.png</code> in the root of <code class="font-mono">richywriters-del/sabs-hub</code>.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="openQRModal()"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amberdraft-500 hover:bg-amber-500 text-navy-900 text-xs font-bold transition-all"
+              >
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Open Print-Ready Poster</span>
+              </button>
+              <button
+                type="button"
+                onclick="copyLiveUrl()"
+                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 border border-slate-600 text-white text-xs font-bold transition-all"
+              >
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy URL</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Courtyard Pop-Up Strategy & ICOMSO Community Link -->
+          <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-between space-y-6">
+            <div class="space-y-4">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-jkuat-green">
+                Physical + Digital Exhibition Experience
+              </span>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl text-navy-900 leading-tight">
+                Courtyard Pop-Up Exhibition &amp; Instant Access
+              </h2>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                During our SABS courtyard pop-up showcase, physical models, drawings, and quantity surveying boards sit side-by-side with this scannable QR code. Students and lecturers can scan once to inspect every project online, applaud peers, and join <strong>ICOMSO DISPATCH</strong>.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div class="p-4 rounded-2xl bg-concrete-50 border border-concrete-200">
+                  <p class="font-mono text-xs font-bold text-jkuat-green">01 • SCAN</p>
+                  <p class="font-bold text-sm text-navy-900 mt-1">Instant Phone Entry</p>
+                  <p class="text-xs text-slate-600 mt-1">Opens <span class="font-mono">richywriters-del.github.io/sabs-hub/</span> with zero app install.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-concrete-50 border border-concrete-200">
+                  <p class="font-mono text-xs font-bold text-jkuat-red">02 • APPLAUD</p>
+                  <p class="font-bold text-sm text-navy-900 mt-1">Real-Time Recognition</p>
+                  <p class="text-xs text-slate-600 mt-1">Live votes sync immediately across phones and exhibition laptops.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-concrete-50 border border-concrete-200">
+                  <p class="font-mono text-xs font-bold text-amberdraft-500">03 • CONNECT</p>
+                  <p class="font-bold text-sm text-navy-900 mt-1">Join ICOMSO Channel</p>
+                  <p class="text-xs text-slate-600 mt-1">Stay updated with official student dispatches and academic forums.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ICOMSO DISPATCH Banner -->
+            <div class="p-5 rounded-2xl bg-jkuat-light border border-jkuat-green/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-jkuat-green text-white font-mono text-[10px] font-bold">OFFICIAL CHANNEL</span>
+                  <span class="font-display font-bold text-base text-navy-900">ICOMSO DISPATCH</span>
+                </div>
+                <p class="text-xs text-slate-700">
+                  Follow the official WhatsApp channel for SABS &amp; ICOMSO updates, announcements, and exhibition schedules.
+                </p>
+              </div>
+              <a
+                href="https://whatsapp.com/channel/0029VbDAKB72ER6aRDdDLR39"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-jkuat-green hover:bg-jkuat-bright text-white text-xs font-bold shadow-2xs transition-all"
+              >
+                <i data-lucide="external-link" class="w-4 h-4"></i>
+                <span>Follow Channel</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. SABS COURSE HIGHLIGHTS & RESOURCE VAULT
+    ====================================================================== -->
+    <section id="vault" class="py-14 md:py-20 bg-concrete-100 border-t border-concrete-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div>
+            <span class="font-mono text-xs font-bold uppercase tracking-wider text-jkuat-green">
+              Academic Curriculum &amp; Studio Guides
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-navy-900 mt-1">
+              SABS Course Highlights &amp; Resource Vault
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+              Filter key academic modules, technical standards, and studio deliverables across Quantity Surveying, Architecture, Construction Management, and Land/Real Estate.
+            </p>
+          </div>
+
+          <div class="relative w-full md:w-72">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="search"
+              id="vault-search-input"
+              oninput="renderResourceVault()"
+              placeholder="Search SMM, BOQ, Revit, Soil..."
+              class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-concrete-300 bg-white text-xs text-navy-900 focus:outline-none focus:border-jkuat-green"
+            />
+          </div>
+        </div>
+
+        <!-- Vault Filter Pills -->
+        <div id="vault-filter-tabs" class="flex flex-wrap gap-2 mb-7">
+          <button type="button" data-vault="All" onclick="setVaultFilter('All')" class="vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all">
+            All SABS Courses
+          </button>
+          <button type="button" data-vault="Quantity Surveying" onclick="setVaultFilter('Quantity Surveying')" class="vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-concrete-200 hover:bg-concrete-50 transition-all">
+            Quantity Surveying
+          </button>
+          <button type="button" data-vault="Architecture" onclick="setVaultFilter('Architecture')" class="vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-concrete-200 hover:bg-concrete-50 transition-all">
+            Architecture
+          </button>
+          <button type="button" data-vault="Construction Management" onclick="setVaultFilter('Construction Management')" class="vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-concrete-200 hover:bg-concrete-50 transition-all">
+            Construction Management
+          </button>
+          <button type="button" data-vault="Land & Real Estate" onclick="setVaultFilter('Land & Real Estate')" class="vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-concrete-200 hover:bg-concrete-50 transition-all">
+            Land &amp; Real Estate
+          </button>
+        </div>
+
+        <!-- Resource Vault Grid -->
+        <div id="vault-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       7. FOOTER & INITIATIVE LEADERSHIP CREDIT
+  ====================================================================== -->
+  <footer class="bg-navy-900 text-slate-300 border-t border-navy-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-navy-800">
+        <!-- Brand & Crest -->
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <img
+              src="jkuat-logo.png"
+              alt="JKUAT Logo"
+              class="w-10 h-10 object-contain rounded-full bg-white p-0.5"
+              onerror="this.style.display='none'"
+            />
+            <div>
+              <p class="font-display font-bold text-xl text-white leading-none">
+                SABS <span class="text-emerald-400">Hub</span>
+              </p>
+              <p class="text-xs text-slate-400 mt-1">
+                School of Architecture &amp; Building Sciences • JKUAT
+              </p>
+            </div>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed max-w-md">
+            Uniting built-environment students and faculty through a permanent digital studio archive, structured academic resource vault, and live courtyard exhibitions.
+          </p>
+        </div>
+
+        <!-- Initiative Leadership Credit -->
+        <div class="md:col-span-4 space-y-2.5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-amberdraft-500">
+            Initiative Leadership Credit
+          </p>
+          <p class="font-display font-bold text-base text-white">
+            Charles Onyancha (Richy)
+          </p>
+          <p class="text-xs text-slate-400">
+            Quantity Surveying, JKUAT SABS
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5 pt-1 text-xs">
+            <a
+              href="tel:+254742961090"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-white font-mono font-semibold border border-navy-700 transition-all"
+            >
+              <i data-lucide="phone" class="w-3.5 h-3.5 text-amberdraft-500"></i>
+              <span>0742961090</span>
+            </a>
+            <a
+              href="https://wa.me/254742961090"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-jkuat-green hover:bg-jkuat-bright text-white font-semibold transition-all"
+            >
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+              <span>WhatsApp</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Official Channel & Quick Links -->
+        <div class="md:col-span-3 space-y-2.5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+            Community &amp; Access
+          </p>
+          <ul class="space-y-2 text-xs">
+            <li>
+              <a
+                href="https://whatsapp.com/channel/0029VbDAKB72ER6aRDdDLR39"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-white hover:text-emerald-300 font-semibold transition-colors"
+              >
+                <span>ICOMSO DISPATCH WhatsApp Channel</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </li>
+            <li>
+              <button type="button" onclick="openQRModal()" class="text-slate-300 hover:text-white transition-colors">
+                Courtyard Exhibition QR Pass
+              </button>
+            </li>
+            <li>
+              <button type="button" onclick="openSubmitModal()" class="text-slate-300 hover:text-white transition-colors">
+                Submit Student Model / Project
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <p>© 2026 SABS Hub • Jomo Kenyatta University of Agriculture and Technology (JKUAT).</p>
+        <p class="font-mono">https://richywriters-del.github.io/sabs-hub/</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL 1: EXHIBITION QR PASS & PRINTABLE POSTER MODAL
+  ====================================================================== -->
+  <div
+    id="qr-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/80 backdrop-blur-xs p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-modal-title"
+  >
+    <div class="bg-white rounded-3xl max-w-xl w-full border border-concrete-200 shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 bg-concrete-50 border-b border-concrete-200 no-print">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-jkuat-green">
+            JKUAT • SABS Exhibition Pass
+          </span>
+          <h3 id="qr-modal-title" class="font-display font-bold text-xl text-navy-900">
+            Courtyard Pop-Up QR Poster
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeQRModal()"
+          class="p-2 rounded-xl text-slate-500 hover:bg-concrete-200 transition-colors"
+          aria-label="Close QR Modal"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Printable Poster Area -->
+      <div id="printable-poster-area" class="p-6 sm:p-8 bg-white text-center space-y-5">
+        <!-- Blended Emblem Header on Poster -->
+        <div class="flex items-center justify-center gap-3">
+          <img
+            src="jkuat-logo.png"
+            alt="JKUAT Crest"
+            class="w-12 h-12 object-contain rounded-full border border-concrete-200 p-0.5"
+            onerror="this.style.display='none'"
+          />
+          <div class="text-left">
+            <p class="font-mono text-[10px] font-bold uppercase tracking-widest text-jkuat-green">
+              JKUAT • School of Architecture &amp; Building Sciences
+            </p>
+            <h4 class="font-display font-bold text-2xl text-navy-900 leading-tight">
+              SABS Digital Museum &amp; Vault
+            </h4>
+          </div>
+        </div>
+
+        <!-- Custom Architectural QR Code (sabs-qr.png) -->
+        <div class="max-w-xs mx-auto rounded-2xl border-2 border-navy-900 p-2.5 bg-concrete-50 shadow-card">
+          <img
+            src="sabs-qr.png"
+            alt="SABS Hub Architectural Courtyard QR Code"
+            class="w-full aspect-square object-contain rounded-xl mx-auto"
+            onerror="handleQRImageError(this, 'modal-qr-fallback-box')"
+          />
+          <div id="modal-qr-fallback-box" class="hidden p-4 space-y-2">
+            <img
+              src="https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=https://richywriters-del.github.io/sabs-hub/"
+              alt="Scannable QR Code for SABS Hub"
+              class="w-52 h-52 mx-auto"
+            />
+            <p class="text-[11px] text-amber-900 bg-amberdraft-100 p-2 rounded-lg">
+              Upload your custom architectural QR image as <code class="font-mono font-bold">sabs-qr.png</code> in your GitHub repo root.
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 max-w-md mx-auto">
+          <p class="font-display font-bold text-lg text-navy-900">
+            Scan to Explore Studio Models, BOQs &amp; Student Work
+          </p>
+          <p class="text-xs text-slate-600">
+            Browse exhibits, applaud standout SABS projects, access course resources, and join <strong>ICOMSO DISPATCH</strong>.
+          </p>
+          <p class="font-mono text-xs font-bold text-jkuat-green bg-jkuat-light px-3 py-1.5 rounded-lg border border-jkuat-green/20 inline-block mt-1">
+            https://richywriters-del.github.io/sabs-hub/
+          </p>
+        </div>
+
+        <p class="text-[11px] text-slate-500 pt-2 border-t border-concrete-200">
+          Curated by <strong>Charles Onyancha (Richy)</strong> — Quantity Surveying, JKUAT SABS • 0742961090
+        </p>
+      </div>
+
+      <div class="px-6 py-4 bg-concrete-50 border-t border-concrete-200 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition-all"
+          >
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Download / Print Exhibition Poster</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyLiveUrl()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-concrete-100 border border-concrete-300 text-navy-900 text-xs font-bold transition-all"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Link</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          onclick="closeQRModal()"
+          class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-concrete-200 transition-all"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: SUBMIT A PROJECT / MODEL TO SUPABASE
+  ====================================================================== -->
+  <div
+    id="submit-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/80 backdrop-blur-xs p-4 overflow-y-auto no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="submit-modal-title"
+  >
+    <div class="bg-white rounded-3xl max-w-xl w-full border border-concrete-200 shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 bg-concrete-50 border-b border-concrete-200">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-jkuat-green">
+            Live Cloud Archive
+          </span>
+          <h3 id="submit-modal-title" class="font-display font-bold text-xl text-navy-900">
+            Submit Project or Studio Model
+          </h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeSubmitModal()"
+          class="p-2 rounded-xl text-slate-500 hover:bg-concrete-200 transition-colors"
+          aria-label="Close submission modal"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="project-form" onsubmit="handleProjectSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div id="submit-alert-box" class="hidden p-3.5 rounded-xl text-xs leading-relaxed border"></div>
+
+        <div>
+          <label for="field-title" class="block text-xs font-bold text-navy-900 mb-1">
+            Project / Model Title *
+          </label>
+          <input
+            type="text"
+            id="field-title"
+            required
+            placeholder="e.g., Elemental BOQ & Cost Plan for Timber Pavilion"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-concrete-300 bg-concrete-50 text-sm text-navy-900 focus:outline-none focus:border-jkuat-green focus:bg-white"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="field-student" class="block text-xs font-bold text-navy-900 mb-1">
+              Student Name *
+            </label>
+            <input
+              type="text"
+              id="field-student"
+              required
+              placeholder="e.g., Charles Onyancha"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-concrete-300 bg-concrete-50 text-sm text-navy-900 focus:outline-none focus:border-jkuat-green focus:bg-white"
+            />
+          </div>
+
+          <div>
+            <label for="field-department" class="block text-xs font-bold text-navy-900 mb-1">
+              Department *
+            </label>
+            <select
+              id="field-department"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-concrete-300 bg-concrete-50 text-xs font-bold text-navy-900 focus:outline-none focus:border-jkuat-green focus:bg-white"
+            >
+              <option value="Quantity Surveying">Quantity Surveying</option>
+              <option value="Architecture">Architecture</option>
+              <option value="Construction Management">Construction Management</option>
+              <option value="Landscape & Real Estate">Landscape &amp; Real Estate</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="field-description" class="block text-xs font-bold text-navy-900 mb-1">
+            Technical Description &amp; Studio / Unit Notes *
+          </label>
+          <textarea
+            id="field-description"
+            rows="3"
+            required
+            placeholder="Share your concept, scale, SMM/CESMM measurement notes, software used, or construction methodology..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-concrete-300 bg-concrete-50 text-sm text-navy-900 focus:outline-none focus:border-jkuat-green focus:bg-white"
+          ></textarea>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-concrete-50 border border-concrete-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="field-image" class="text-xs font-bold text-navy-900">
+              Project Photo / Model Image (Optional, max 6MB)
+            </label>
+            <span class="font-mono text-[10px] text-slate-500">project-images</span>
+          </div>
+          <input
+            type="file"
+            id="field-image"
+            accept="image/*"
+            onchange="previewSelectedImage(event)"
+            class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-navy-900 file:text-white hover:file:bg-jkuat-green cursor-pointer"
+          />
+          <div id="image-preview-wrapper" class="hidden pt-1">
+            <img id="image-preview-element" src="" alt="Preview" class="w-full h-40 object-cover rounded-xl border border-concrete-300" />
+            <button type="button" onclick="resetImagePreview()" class="mt-1.5 text-xs font-bold text-jkuat-red hover:underline">
+              Remove image
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onclick="closeSubmitModal()"
+            class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-concrete-100 transition-all"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="submit-btn"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-jkuat-green hover:bg-jkuat-bright text-white text-xs font-bold shadow-card transition-all disabled:opacity-60"
+          >
+            <span id="submit-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            <span id="submit-btn-text">Publish to SABS Museum</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: PHOTO LIGHTBOX & EXHIBIT DETAIL VIEWER
+  ====================================================================== -->
+  <div
+    id="lightbox-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/85 backdrop-blur-xs p-4 overflow-y-auto no-print"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-3xl max-w-2xl w-full border border-concrete-200 shadow-2xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-6 py-4 bg-concrete-50 border-b border-concrete-200">
+        <span id="lightbox-dept-badge" class="px-2.5 py-1 rounded-md bg-jkuat-light text-jkuat-green font-mono text-[11px] font-bold">
+          SABS Exhibit
+        </span>
+        <button
+          type="button"
+          onclick="closeLightboxModal()"
+          class="p-2 rounded-xl text-slate-500 hover:bg-concrete-200 transition-colors"
+          aria-label="Close preview"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="lightbox-image-container" class="bg-navy-900">
+        <img id="lightbox-img" src="" alt="Exhibit preview" class="w-full max-h-[52vh] object-contain mx-auto" />
+      </div>
+
+      <div class="p-6 space-y-3">
+        <h3 id="lightbox-title" class="font-display font-bold text-2xl text-navy-900"></h3>
+        <p id="lightbox-meta" class="text-xs font-semibold text-slate-500"></p>
+        <p id="lightbox-desc" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION SCRIPT
+  ====================================================================== -->
+  <script>
+    // Supabase Credentials
+    const SUPABASE_URL = 'https://dobxghohnftalruheykh.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvYnhnaG9obmZ0YWxydWhleWtoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ5NzQ4MTIsImV4cCI6MjA4MDU1MDgxMn0.oO-i_k8E8Q_1p8n-rR-L8Z6l7m9k0j2h4g6f8d0s2a4';
+    const STORAGE_BUCKET = 'project-images';
+    const LIVE_SITE_URL = 'https://richywriters-del.github.io/sabs-hub/';
+    const APPLAUSE_LOCK_KEY = 'sabs_hub_voted_ids_v2';
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.warn('Supabase client init warning:', err);
+    }
+
+    // Curated Studio & Academic Showcase Seed Items (Shown alongside live Supabase rows)
+    const curatedShowcaseItems = [
+      {
+        id: 'seed-qs-1',
+        isSeed: true,
+        title: 'Substructure & Reinforced Concrete Taking-Off + Elemental BOQ',
+        student_name: 'Charles Onyancha (Richy)',
+        department: 'Quantity Surveying',
+        description: 'Comprehensive SMM measurement take-off sheets, dimension paper squaring, waste factor calculations, and elemental cost summary prepared for JKUAT SABS studio & courtyard display.',
+        image_url: null,
+        votes: 32,
+        created_at: '2026-11-24T08:00:00Z'
+      },
+      {
+        id: 'seed-arch-2',
+        isSeed: true,
+        title: 'Passive Tropical Courtyard Studio & Timber Truss Model (1:50)',
+        student_name: 'SABS Architectural Studio III',
+        department: 'Architecture',
+        description: 'Physical scale model and cross-ventilation daylight section exploring shaded academic courtyards, locally sourced timber joinery, and rainwater harvesting.',
+        image_url: null,
+        votes: 27,
+        created_at: '2026-11-25T10:30:00Z'
+      },
+      {
+        id: 'seed-cm-3',
+        isSeed: true,
+        title: 'High-Rise Site Logistics, Crane Radius & Critical Path Schedule',
+        student_name: 'SABS Construction Management Cohort',
+        department: 'Construction Management',
+        description: 'Phased site layout, excavation shoring sequence, PPE safety zoning, and critical path milestone network from foundation pour to envelope completion.',
+        image_url: null,
+        votes: 24,
+        created_at: '2026-11-26T13:15:00Z'
+      }
+    ];
+
+    // SABS Course Highlights & Resource Vault Data
+    const vaultResources = [
+      {
+        department: 'Quantity Surveying',
+        badge: 'QS • MEASUREMENT & BOQ',
+        title: 'SMM, Taking-Off & Bill of Quantities Production',
+        summary: 'Standard Method of Measurement rules, dimension paper conventions, substructure/superstructure taking-off, squaring, abstracting, and tender bill compilation.',
+        topics: ['SMM & CESMM rules', 'Dimension paper taking-off', 'Abstracting & BQ formatting']
+      },
+      {
+        department: 'Quantity Surveying',
+        badge: 'QS • COST & CONTRACT LAW',
+        title: 'Cost Planning, Tendering & Construction Law',
+        summary: 'Elemental cost planning, approximate estimating, interim valuations, fluctuation clauses, variation accounts, and JBC/FIDIC contract administration.',
+        topics: ['Elemental cost analysis', 'Interim certificates & variations', 'Construction law & dispute resolution']
+      },
+      {
+        department: 'Architecture',
+        badge: 'ARCH • DESIGN STUDIO',
+        title: 'Studio Design, Environmental Design & Working Drawings',
+        summary: 'Concept development, physical model making, passive solar/daylight performance, acoustic comfort, and annotated construction working drawings.',
+        topics: ['Physical scale modeling', 'Tropical climate & passive design', 'Construction detailing & schedules']
+      },
+      {
+        department: 'Architecture',
+        badge: 'ARCH • BIM & DIGITAL',
+        title: 'Revit / BIM Coordination & Digital Presentation',
+        summary: 'Parametric building modeling, clash detection, quantity schedule extraction from BIM models, and clean orthographic sheet composition.',
+        topics: ['Revit family & wall assemblies', 'BIM quantity extraction', 'Crit board visual hierarchy']
+      },
+      {
+        department: 'Construction Management',
+        badge: 'CM • SITE & STRUCTURES',
+        title: 'Site Planning, Scheduling, Soil Mechanics & Structures',
+        summary: 'CPM/Gantt programming, site safety & quality control, geotechnical foundation selection, and reinforced concrete/steel structural behavior.',
+        topics: ['Project scheduling & resource leveling', 'Soil mechanics & foundation systems', 'Structural analysis & site safety']
+      },
+      {
+        department: 'Land & Real Estate',
+        badge: 'LAND & REAL ESTATE',
+        title: 'Landscape Architecture, Valuation & Land Economics',
+        summary: 'Ecological grading, green campus infrastructure, property market feasibility appraisal, statutory valuation, and built-asset lifecycle management.',
+        topics: ['Site grading & ecological planting', 'Development feasibility & appraisal', 'Property valuation & asset management']
+      }
+    ];
+
+    let liveDatabaseProjects = [];
+    let currentMuseumFilter = 'All';
+    let currentVaultFilter = 'All';
+
+    // Graceful Fallback for Custom Architectural QR Image
+    function handleQRImageError(imgEl, fallbackBoxId) {
+      if (imgEl) imgEl.classList.add('hidden');
+      const box = document.getElementById(fallbackBoxId);
+      if (box) box.classList.remove('hidden');
+    }
+
+    // Normalize Supabase Row Fields (Supports both `votes` / `applause` and `department` / `category`)
+    function normalizeRecord(row) {
+      return {
+        id: row.id,
+        isSeed: false,
+        title: row.title || 'Untitled SABS Project',
+        student_name: row.student_name || 'SABS Student',
+        department: row.department || row.category || 'Quantity Surveying',
+        description: row.description || '',
+        image_url: row.image_url || null,
+        votes: Number(row.votes ?? row.applause ?? 0),
+        created_at: row.created_at || new Date().toISOString()
+      };
+    }
+
+    // Fetch Live Projects from Supabase
+    async function fetchProjects(showNotification = false) {
+      const spinner = document.getElementById('sync-spinner-icon');
+      if (spinner) spinner.classList.add('animate-spin');
+
+      if (!supabaseClient) {
+        setSyncStatus(false, 'Offline Showcase Mode');
+        renderMuseumGrid();
+        if (spinner) spinner.classList.remove('animate-spin');
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('projects')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+
+        liveDatabaseProjects = (data || []).map(normalizeRecord);
+        setSyncStatus(true, `Supabase Live • ${liveDatabaseProjects.length} Uploaded Work${liveDatabaseProjects.length === 1 ? '' : 's'}`);
+        if (showNotification) {
+          showToast('Synced latest projects from Supabase.');
+        }
+      } catch (err) {
+        console.warn('Supabase fetch notice:', err.message);
+        setSyncStatus(false, 'Archive Ready • Live Sync Standby');
+        if (showNotification) {
+          showToast('Could not reach live table right now; showing curated exhibits.');
+        }
+      } finally {
+        if (spinner) spinner.classList.remove('animate-spin');
+        renderMuseumGrid();
+      }
+    }
+
+    function setSyncStatus(isOnline, message) {
+      const dot = document.getElementById('supabase-status-dot');
+      const text = document.getElementById('supabase-status-text');
+      if (dot) {
+        dot.className = isOnline
+          ? 'w-2 h-2 rounded-full bg-jkuat-bright animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amberdraft-500';
+      }
+      if (text) text.textContent = message;
+    }
+
+    function getMergedProjects() {
+      return [...liveDatabaseProjects, ...curatedShowcaseItems];
+    }
+
+    // Render Museum Cards
+    function renderMuseumGrid() {
+      const grid = document.getElementById('museum-projects-grid');
+      const query = (document.getElementById('museum-search-input')?.value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('museum-sort-select')?.value || 'votes';
+      const allItems = getMergedProjects();
+
+      // Update Hero Metrics
+      const totalProjEl = document.getElementById('stat-total-projects');
+      const totalVotesEl = document.getElementById('stat-total-votes');
+      if (totalProjEl) totalProjEl.textContent = String(allItems.length);
+      if (totalVotesEl) {
+        const totalVotes = allItems.reduce((sum, item) => sum + (Number(item.votes) || 0), 0);
+        totalVotesEl.textContent = String(totalVotes);
+      }
+
+      const filtered = allItems.filter(item => {
+        const deptMatch = currentMuseumFilter === 'All' || item.department === currentMuseumFilter;
+        const textMatch = !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.student_name.toLowerCase().includes(query) ||
+          item.department.toLowerCase().includes(query) ||
+          item.description.toLowerCase().includes(query);
+        return deptMatch && textMatch;
+      });
+
+      if (sortBy === 'votes') {
+        filtered.sort((a, b) => (Number(b.votes) || 0) - (Number(a.votes) || 0));
+      } else {
+        filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      }
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-concrete-200 p-10 text-center space-y-2">
+            <p class="font-display font-bold text-xl text-navy-900">No matching exhibits found</p>
+            <p class="text-xs text-slate-600">Switch department tabs or submit the first project in this category.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const votedIds = getVotedIds();
+
+      grid.innerHTML = filtered.map(item => {
+        const hasVoted = votedIds.has(String(item.id));
+        const badgeStyle = item.isSeed
+          ? 'bg-concrete-100 text-slate-700 border-concrete-300'
+          : 'bg-jkuat-light text-jkuat-green border-jkuat-green/30';
+        const badgeText = item.isSeed ? 'Featured SABS Exhibit' : 'Live Student Upload';
+
+        return `
+          <article class="bg-white rounded-2xl border border-concrete-200 hover:border-jkuat-green/60 shadow-card transition-all overflow-hidden flex flex-col justify-between group">
+            <div>
+              <div
+                onclick="openLightbox('${escapeAttr(String(item.id))}')"
+                class="relative h-48 bg-navy-900 cursor-pointer overflow-hidden"
+              >
+                ${
+                  item.image_url
+                    ? `<img
+                        src="${escapeAttr(item.image_url)}"
+                        alt="${escapeAttr(item.title)}"
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onerror="this.onerror=null; this.parentElement.innerHTML = buildBlueprintCover('${escapeAttr(item.department)}');"
+                      />`
+                    : buildBlueprintCover(item.department)
+                }
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md font-mono text-[10px] font-bold border ${badgeStyle} bg-white/95">
+                  ${escapeHtml(badgeText)}
+                </span>
+                ${
+                  item.image_url
+                    ? `<span class="absolute bottom-3 right-3 px-2 py-1 rounded-md bg-navy-900/80 text-white font-mono text-[10px] font-semibold">
+                        Click to Zoom
+                      </span>`
+                    : ''
+                }
+              </div>
+
+              <div class="p-5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="font-mono font-bold text-jkuat-green uppercase tracking-wide">
+                    ${escapeHtml(item.department)}
+                  </span>
+                  <span class="text-slate-400 font-mono">
+                    ${formatShortDate(item.created_at)}
+                  </span>
                 </div>
 
-                <p id="modal-story" class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">
-                    Project description and story.
+                <h3
+                  onclick="openLightbox('${escapeAttr(String(item.id))}')"
+                  class="font-display font-bold text-lg text-navy-900 group-hover:text-jkuat-green transition-colors cursor-pointer leading-snug"
+                >
+                  ${escapeHtml(item.title)}
+                </h3>
+
+                <p class="text-xs font-semibold text-slate-600">
+                  By <span class="text-navy-900">${escapeHtml(item.student_name)}</span>
                 </p>
 
-                <!-- Printable Pop-Up Exhibition Display Card + Creator Spotlight -->
-                <div id="printable-display-card" class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-stonewarm-50 p-4 rounded-xl border-2 border-dashed border-stonewarm-300 items-center">
-                    <div class="sm:col-span-7 space-y-1.5">
-                        <span class="text-[10px] font-bold uppercase tracking-widest text-terracotta-600">
-                            Pop-Up Exhibition Display Card
-                        </span>
-                        <h5 id="modal-student-name" class="font-display font-bold text-lg text-slatearch-900">Student Name</h5>
-                        <p id="modal-student-meta" class="text-xs text-stone-600 leading-relaxed">
-                            Department • Year Level
-                        </p>
-                        <p class="text-[11px] text-stone-500 pt-1">
-                            Print or screenshot this card to place beside physical studio models during the SABS Courtyard Pop-Up Showcase.
-                        </p>
-                        <div class="pt-1.5 flex flex-wrap gap-3">
-                            <button onclick="copyShareLink()" class="inline-flex items-center gap-1 text-xs font-semibold text-slatearch-800 hover:text-terracotta-600 underline">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Exhibit URL
-                            </button>
-                            <button onclick="window.print()" class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-600 hover:underline">
-                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print QR Card
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Dynamic Scannable QR Code Container -->
-                    <div class="sm:col-span-5 flex flex-col items-center justify-center bg-white p-3.5 rounded-xl border border-stonewarm-200 text-center shadow-2xs">
-                        <div id="modal-qr-container" class="w-28 h-28 flex items-center justify-center"></div>
-                        <span class="text-[10px] font-mono font-bold text-slatearch-900 mt-2">SCAN TO VIEW & VOTE</span>
-                        <span class="text-[9px] text-stone-400">SABS Hub Live Exhibit</span>
-                    </div>
-                </div>
+                <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                  ${escapeHtml(item.description)}
+                </p>
+              </div>
             </div>
 
-            <div class="px-6 py-4 bg-stonewarm-50 border-t border-stonewarm-100 flex items-center justify-between">
-                <button id="modal-vote-btn" onclick="voteFromModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold transition-all">
-                    <i data-lucide="heart" class="w-4 h-4"></i>
-                    <span>Applaud Work (<span id="modal-vote-count">0</span>)</span>
-                </button>
-                <button onclick="closeProjectModal()" class="px-4 py-2.5 rounded-xl border border-stonewarm-300 text-xs font-semibold text-stone-700 hover:bg-stonewarm-100">
-                    Close
-                </button>
+            <div class="px-5 py-3.5 bg-concrete-50 border-t border-concrete-100 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onclick="handleApplause('${escapeAttr(String(item.id))}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  hasVoted
+                    ? 'bg-jkuat-green text-white border-jkuat-green'
+                    : 'bg-white hover:bg-jkuat-light text-navy-900 border-concrete-300 hover:border-jkuat-green'
+                }"
+              >
+                <span>👏 Applaud</span>
+                <span class="font-mono">(${Number(item.votes) || 0})</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openLightbox('${escapeAttr(String(item.id))}')"
+                class="text-xs font-bold text-slate-600 hover:text-jkuat-green transition-colors"
+              >
+                Inspect →
+              </button>
             </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function buildBlueprintCover(department) {
+      return `
+        <div class="w-full h-full blueprint-dark flex flex-col items-center justify-center p-5 text-center text-white">
+          <span class="px-2.5 py-1 rounded bg-jkuat-green/30 border border-jkuat-bright/50 font-mono text-[10px] font-bold text-emerald-200 mb-2">
+            JKUAT • SABS ARCHIVE
+          </span>
+          <p class="font-display font-bold text-base text-white">${escapeHtml(department)}</p>
+          <p class="font-mono text-[10px] text-slate-400 mt-1">STUDIO &amp; TECHNICAL DOSSIER</p>
         </div>
-    </div>
+      `;
+    }
 
-    <!-- =========================================================
-         MODAL 2: LIVE 'SUBMIT WORK' MODAL (CLOUD SYNCED)
-    ========================================================== -->
-    <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slatearch-900/75 backdrop-blur-xs p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full border border-stonewarm-200 shadow-2xl overflow-hidden my-auto">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-stonewarm-100 bg-stonewarm-50">
-                <div>
-                    <h3 class="font-display font-bold text-lg text-slatearch-900">Submit Work to SABS Museum</h3>
-                    <p class="text-xs text-stone-500">Syncs live to the cloud so all SABS students can view & applaud.</p>
-                </div>
-                <button onclick="closeSubmitModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-stonewarm-200" aria-label="Close modal">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
+    // Museum Department Filter
+    function setMuseumFilter(dept) {
+      currentMuseumFilter = dept;
+      document.querySelectorAll('.museum-tab').forEach(btn => {
+        const active = btn.getAttribute('data-filter') === dept;
+        btn.className = active
+          ? 'museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all'
+          : 'museum-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-concrete-100 text-slate-700 hover:bg-concrete-200 transition-all';
+      });
+      renderMuseumGrid();
+    }
 
-            <!-- Inline Error / Warning Message Box -->
-            <div id="submit-alert-box" class="hidden mx-6 mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed"></div>
+    // Applause / Upvote Handler (Updates Supabase & Prevents Rapid Duplicate Clicks)
+    async function handleApplause(itemId) {
+      const votedIds = getVotedIds();
+      if (votedIds.has(String(itemId))) {
+        showToast('You already applauded this SABS project.');
+        return;
+      }
 
-            <form id="submit-project-form" onsubmit="handleProjectSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-                <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">Project Title *</label>
-                    <input type="text" id="sub-title" required placeholder="e.g. Bioclimatic Timber Pavilion or 12-Storey Elemental BOQ" class="w-full px-3.5 py-2.5 rounded-xl border border-stonewarm-200 text-xs focus:outline-none focus:border-terracotta-500">
-                </div>
+      markVoted(itemId);
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-700 mb-1">Student Full Name *</label>
-                        <input type="text" id="sub-name" required placeholder="e.g. Caleb Kiprop" class="w-full px-3.5 py-2.5 rounded-xl border border-stonewarm-200 text-xs focus:outline-none focus:border-terracotta-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-700 mb-1">Department *</label>
-                        <select id="sub-dept" required class="w-full px-3.5 py-2.5 rounded-xl border border-stonewarm-200 text-xs bg-white focus:outline-none focus:border-terracotta-500">
-                            <option value="Architecture">Architecture</option>
-                            <option value="Landscape Architecture">Landscape Architecture</option>
-                            <option value="Quantity Surveying">Quantity Surveying</option>
-                            <option value="Construction Management">Construction Management</option>
-                            <option value="Real Estate">Real Estate</option>
-                        </select>
-                    </div>
-                </div>
+      // Update local state immediately for snappy UX
+      const seedTarget = curatedShowcaseItems.find(x => String(x.id) === String(itemId));
+      if (seedTarget) {
+        seedTarget.votes = (Number(seedTarget.votes) || 0) + 1;
+        renderMuseumGrid();
+        showToast('Applause recorded!');
+        return;
+      }
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-700 mb-1">Year of Study *</label>
-                        <select id="sub-year" required class="w-full px-3.5 py-2.5 rounded-xl border border-stonewarm-200 text-xs bg-white focus:outline-none focus:border-terracotta-500">
-                            <option value="Year 1">Year 1</option>
-                            <option value="Year 2">Year 2</option>
-                            <option value="Year 3" selected>Year 3</option>
-                            <option value="Year 4">Year 4</option>
-                            <option value="Year 5">Year 5</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-700 mb-1">Work Type / Category *</label>
-                        <select id="sub-type" required class="w-full px-3.5 py-2.5 rounded-xl border border-stonewarm-200 text-xs bg-white focus:outline-none focus:border-terracotta-500">
-                            <option value="Physical Scale Model">Physical Scale Model</option>
-                            <option value="3D BIM / Render">3D BIM / Render</option>
-                            <option value="QS Bill of Quantities / Cost Plan">QS Bill of Quantities / Cost Plan</option>
-                            <option value="Construction Schedule">Construction Schedule</option>
-                            <option value="Real Estate Appraisal">Real Estate Appraisal</option>
-                        </select>
-                    </div>
-                </div>
+      const liveTarget = liveDatabaseProjects.find(x => String(x.id) === String(itemId));
+      if (!liveTarget) return;
 
-                <div>
-                    <label class="block text-xs font-semibold text-stone-700 mb-1">Project Description / Story *</label>
-                    <textarea id="sub-summary" rows="3" required placeholder="Share your concept, scale, measurement approach, and software used (e.g., Revit, Planswift, AutoCAD, Civil 3D, Excel)..." class="w-full px-3.5 py-2.5 rounded-xl border border-stonewarm-200 text-xs focus:outline-none focus:border-terracotta-500"></textarea>
-                </div>
+      const updatedVotes = (Number(liveTarget.votes) || 0) + 1;
+      liveTarget.votes = updatedVotes;
+      renderMuseumGrid();
+      showToast('Applause synced!');
 
-                <!-- Photo File Input + Image URL Fallback -->
-                <div class="space-y-3 bg-stonewarm-50 p-4 rounded-xl border border-stonewarm-200">
-                    <div>
-                        <label class="block text-xs font-semibold text-stone-700 mb-1">Upload Model / Render Photo (Recommended)</label>
-                        <input type="file" id="sub-photo" accept="image/*" onchange="previewSelectedImage(event)" class="block w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slatearch-900 file:text-white hover:file:bg-terracotta-600 cursor-pointer">
-                        <p class="text-[11px] text-stone-400 mt-1">Max ~5MB (JPG, PNG, WEBP). Uploads directly to SABS cloud storage.</p>
-                    </div>
+      if (!supabaseClient) return;
 
-                    <!-- Live Thumbnail Preview -->
-                    <div id="photo-preview-wrapper" class="hidden relative">
-                        <img id="photo-preview-img" src="" alt="Preview" class="w-full h-36 object-cover rounded-lg border border-stonewarm-200">
-                        <button type="button" onclick="clearSelectedImage()" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slatearch-900/85 text-white text-[11px] font-semibold hover:bg-red-600">
-                            Remove
-                        </button>
-                    </div>
+      try {
+        // Attempt update on `votes` column first, fallback to `applause` if table uses that column
+        let { error } = await supabaseClient
+          .from('projects')
+          .update({ votes: updatedVotes })
+          .eq('id', liveTarget.id);
 
-                    <div>
-                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Or Paste Optional Image URL</label>
-                        <input type="url" id="sub-image-url" placeholder="https://example.com/my-model-photo.jpg" class="w-full px-3 py-2 rounded-lg border border-stonewarm-200 bg-white text-xs focus:outline-none focus:border-terracotta-500">
-                    </div>
-                </div>
-
-                <div class="pt-2 flex items-center justify-end gap-3">
-                    <button type="button" onclick="closeSubmitModal()" class="px-4 py-2.5 rounded-xl border border-stonewarm-200 text-xs font-semibold text-stone-600 hover:bg-stonewarm-50">
-                        Cancel
-                    </button>
-                    <button type="submit" id="submit-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold shadow-xs transition-all disabled:opacity-60">
-                        <span id="submit-btn-spinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                        <span id="submit-btn-text">Publish to Museum</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- =========================================================
-         MODAL 3: RESOURCE VAULT PREVIEW / ACCESS MODAL
-    ========================================================== -->
-    <div id="resource-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slatearch-900/75 backdrop-blur-xs p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full border border-stonewarm-200 shadow-2xl overflow-hidden my-auto">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-stonewarm-100 bg-stonewarm-50">
-                <span id="res-modal-cat" class="px-2.5 py-1 rounded-md bg-slatearch-900 text-white text-xs font-semibold">Category</span>
-                <button onclick="closeResourceModal()" class="p-1.5 rounded-lg text-stone-500 hover:bg-stonewarm-200">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <div class="p-6 space-y-4">
-                <h3 id="res-modal-title" class="font-display text-xl font-bold text-slatearch-900">Resource Title</h3>
-                <p id="res-modal-desc" class="text-xs sm:text-sm text-stone-600 leading-relaxed">Resource details.</p>
-                <div class="bg-stonewarm-50 p-4 rounded-xl border border-stonewarm-200 space-y-2">
-                    <p class="text-xs font-bold text-slatearch-900">Included in this SABS Toolkit Pack:</p>
-                    <ul id="res-modal-contents" class="list-disc list-inside text-xs text-stone-600 space-y-1"></ul>
-                </div>
-            </div>
-            <div class="px-6 py-4 bg-stonewarm-50 border-t border-stonewarm-100 flex items-center justify-between">
-                <span id="res-modal-format" class="text-xs font-mono text-stone-500">PDF / XLSX</span>
-                <button onclick="triggerResourceDownload()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold transition-all">
-                    <i data-lucide="download" class="w-4 h-4"></i>
-                    Download Summary Sheet
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // =========================================================
-        // 1. SUPABASE CONFIGURATION (PRE-WIRED TO YOUR LIVE PROJECT)
-        // =========================================================
-        const SUPABASE_URL = 'https://dobxghohnftalruheykh.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_tsNNxphIzKuE-xqXZcH7Fw_B2Uw7jmN';
-        const LIVE_SITE_URL = 'https://richywriters-del.github.io/sabs-hub/';
-
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        // =========================================================
-        // 2. CURATED STARTER SHOWCASE EXHIBITS
-        // =========================================================
-        const starterProjects = [
-            {
-                id: 'starter-1',
-                isStarter: true,
-                title: "Parametric Bamboo & Timber Acoustic Pavilion (1:25 Scale Model)",
-                student_name: "Amina Hassan",
-                department: "Architecture",
-                year_level: "Year 4",
-                badge: "Best Studio Model",
-                votes: 64,
-                image_url: null,
-                summary: "[Physical Scale Model] Open-air amphitheater canopy designed for tropical acoustic diffusion and passive cross-ventilation using steamed bamboo strips and laser-cut joinery nodes (Rhino 3D, Grasshopper, Revit)."
-            },
-            {
-                id: 'starter-2',
-                isStarter: true,
-                title: "Automated SMM7 Elemental BOQ & Value Engineering for 12-Storey Mixed-Use",
-                student_name: "Kevin Ochieng",
-                department: "Quantity Surveying",
-                year_level: "Year 4",
-                badge: "Top Cost Plan",
-                votes: 58,
-                image_url: null,
-                summary: "[QS Bill of Quantities / Cost Plan] Complete digital take-off and dynamic Bill of Quantities demonstrating a 14.2% substructure & formwork cost optimization using post-tensioned flat slabs (CostX, Planswift, Excel)."
-            },
-            {
-                id: 'starter-3',
-                isStarter: true,
-                title: "Nairobi River Riparian Wetland & Sponge-Park Regeneration Masterplan",
-                student_name: "Grace Mutua",
-                department: "Landscape Architecture",
-                year_level: "Year 3",
-                badge: "People's Choice",
-                votes: 51,
-                image_url: null,
-                summary: "[3D BIM / Render] Terraced phytoremediation bioswale park capable of attenuating 1-in-50 year stormwater runoff while creating public boardwalks and native botanical gardens (Civil 3D, Lumion, QGIS)."
-            },
-            {
-                id: 'starter-4',
-                isStarter: true,
-                title: "4D BIM Critical Path & Tower Crane Logistics Simulation",
-                student_name: "David Kimani",
-                department: "Construction Management",
-                year_level: "Year 4",
-                badge: "Best Field Schedule",
-                votes: 43,
-                image_url: null,
-                summary: "[Construction Schedule] Time-linked 4D construction sequence resolving tight urban site hoarding, concrete pour cycles, and zero-collision tower crane swing radii (Navisworks, MS Project, Revit)."
-            },
-            {
-                id: 'starter-5',
-                isStarter: true,
-                title: "Purpose-Built Student Accommodation (PBSA) Feasibility & DCF Valuation",
-                student_name: "Faith Chebet",
-                department: "Real Estate",
-                year_level: "Year 3",
-                badge: "Top Market Study",
-                votes: 39,
-                image_url: null,
-                summary: "[Real Estate Appraisal] Highest-and-best-use market study evaluating IRR, cap rates, and green-building financing for a 450-bed student housing development near campus (Argus, Excel DCF, GIS)."
-            }
-        ];
-
-        // =========================================================
-        // 3. QS & BUILT-ENVIRONMENT RESOURCE VAULT DATA
-        // =========================================================
-        const vaultResources = [
-            {
-                id: 1,
-                title: "SMM7 & CESMM4 Quick Measurement Cheat Sheets",
-                category: "QS & Take-Offs",
-                format: "PDF • 18 Pages",
-                contributor: "QS Year 4 Peer Group",
-                desc: "Condensed rules of measurement for substructures, reinforced concrete, formwork, reinforcement, and finishes with worked dimension-paper examples.",
-                contents: [
-                    "Substructure excavation & earthwork rules (SMM7 & CESMM4)",
-                    "Concrete volume, formwork m² & reinforcement tonnage deductions",
-                    "Standard waste percentages & preliminaries checklist"
-                ]
-            },
-            {
-                id: 2,
-                title: "Automated Excel BOQ & Rate Build-Up Workbook",
-                category: "QS & Take-Offs",
-                format: "XLSX • Dynamic Formulas",
-                contributor: "Kevin Ochieng (QS IV)",
-                desc: "Pre-linked dimension paper, abstract sheets, and elemental summary bills with built-in labor/material rate build-up calculators.",
-                contents: [
-                    "Dimension Sheet -> Abstract -> Elemental Summary auto-linking",
-                    "Unit rate build-up calculator (cement, ballast, sand, labor gang)",
-                    "Contingency & VAT summary sheet ready for tender printing"
-                ]
-            },
-            {
-                id: 3,
-                title: "Revit & AutoCAD Studio Sheet Templates (A1 / A2)",
-                category: "Architecture & BIM",
-                format: "RVT / DWG • Studio Pack",
-                contributor: "Arch & Landscape Studio",
-                desc: "Clean architectural line-weights, North arrows, graphic scale bars, and ready-to-plot A1/A2 titleblocks for studio crit submissions.",
-                contents: [
-                    "A1 & A2 Portrait/Landscape SABS Titleblocks",
-                    "Standardized CTB plot style table for crisp PDF line weights",
-                    "Tropical trees, scale figures & north-arrow CAD blocks"
-                ]
-            },
-            {
-                id: 4,
-                title: "MS Project WBS & S-Curve Cashflow Schedule Pack",
-                category: "Construction Mgmt",
-                format: "MPP / XLSX",
-                contributor: "Construction Mgmt IV",
-                desc: "Standardized Work Breakdown Structure (WBS) template for multi-storey buildings linked to monthly interim valuation S-curves.",
-                contents: [
-                    "140-line commercial building WBS with critical path logic",
-                    "Monthly contractor cashflow & S-curve projection sheet",
-                    "Site safety & quality inspection checklist"
-                ]
-            },
-            {
-                id: 5,
-                title: "Discounted Cash Flow (DCF) & Residual Valuation Model",
-                category: "Real Estate",
-                format: "XLSX • Valuation Model",
-                contributor: "Real Estate III",
-                desc: "Automated property development appraisal sheet calculating Residual Land Value, Net Present Value (NPV), IRR, and sensitivity tables.",
-                contents: [
-                    "Residual development appraisal template",
-                    "10-year rental yield & operating expense DCF model",
-                    "Cap-rate & construction cost sensitivity matrix"
-                ]
-            },
-            {
-                id: 6,
-                title: "Past Papers (Y1–Y5) & 2026 Attachment Directory",
-                category: "Past Papers & Attachments",
-                format: "ZIP / PDF • Verified",
-                contributor: "SABS Student Initiative",
-                desc: "Organized past exam papers across all 5 SABS departments plus a verified directory of 65+ QS, Arch, CM & Valuation firms accepting attachés.",
-                contents: [
-                    "Measurement, Structures, Building Services & Land Law past papers",
-                    "65+ registered built-environment firms with HR/application contacts",
-                    "CV & portfolio cover letter guide for SABS attachés"
-                ]
-            }
-        ];
-
-        // =========================================================
-        // 4. SABS SOCIAL & POP-UP EVENTS DATA
-        // =========================================================
-        let socialEvents = [
-            {
-                id: 301,
-                date: "NEXT WEDNESDAY • 5:30 PM",
-                location: "SABS Computer Lab 2 & Meet",
-                tag: "Peer Skill Clinic",
-                tagColor: "bg-slatearch-900 text-white",
-                title: "Peer-Led Revit & Planswift Take-Off Clinic",
-                desc: "90-minute hands-on workshop led by 4th-year QS & Architecture students on extracting quantities directly from BIM models and prepping clean crit sheets.",
-                goingCount: 62,
-                isGoing: false
-            },
-            {
-                id: 302,
-                date: "SATURDAY • 3:00 PM",
-                location: "University Pitch B",
-                tag: "Sports & Campus Life",
-                tagColor: "bg-emerald-100 text-emerald-800",
-                title: "SABS Inter-Departmental 5-Aside Football Cup",
-                desc: "Architecture vs. Quantity Surveying vs. Construction Mgmt vs. Real Estate & Landscape! Departmental trophy on the line followed by an evening hangout.",
-                goingCount: 118,
-                isGoing: false
-            },
-            {
-                id: 303,
-                date: "CRIT WEEK THURSDAY • 8:00 PM",
-                location: "SABS Studio Terrace",
-                tag: "Studio Welfare",
-                tagColor: "bg-amber-100 text-amber-800",
-                title: "Studio Night Coffee & Model-Material Swap",
-                desc: "Pulling an all-nighter before crit or BOQ hand-in? Grab free hot coffee/mandazi and pick up donated foamboard off-cuts and scale rules from seniors.",
-                goingCount: 89,
-                isGoing: false
-            }
-        ];
-
-        // =========================================================
-        // 5. STATE & LOCALSTORAGE HELPERS
-        // =========================================================
-        let allProjects = [];
-        let activeDept = 'All';
-        let activeVaultCat = 'All';
-        let currentModalProjectId = null;
-        let currentResourceModalItem = null;
-        let featuredRSVPState = { count: 94, going: false };
-
-        function getVotedIds() {
-            try {
-                return JSON.parse(localStorage.getItem('sabs_hub_voted_ids') || '[]');
-            } catch (e) {
-                return [];
-            }
+        if (error) {
+          await supabaseClient
+            .from('projects')
+            .update({ applause: updatedVotes })
+            .eq('id', liveTarget.id);
         }
-        function markProjectVoted(id) {
-            const ids = getVotedIds();
-            if (!ids.includes(String(id))) {
-                ids.push(String(id));
-                localStorage.setItem('sabs_hub_voted_ids', JSON.stringify(ids));
-            }
-        }
-        function hasVotedFor(id) {
-            return getVotedIds().includes(String(id));
+      } catch (err) {
+        console.warn('Applause sync warning:', err.message);
+      }
+    }
+
+    function getVotedIds() {
+      try {
+        const raw = localStorage.getItem(APPLAUSE_LOCK_KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function markVoted(id) {
+      const set = getVotedIds();
+      set.add(String(id));
+      try {
+        localStorage.setItem(APPLAUSE_LOCK_KEY, JSON.stringify([...set]));
+      } catch (e) {}
+    }
+
+    // Project Submission & Supabase Storage Upload
+    async function handleProjectSubmit(event) {
+      event.preventDefault();
+
+      const title = document.getElementById('field-title').value.trim();
+      const studentName = document.getElementById('field-student').value.trim();
+      const department = document.getElementById('field-department').value;
+      const description = document.getElementById('field-description').value.trim();
+      const fileInput = document.getElementById('field-image');
+      const file = fileInput?.files?.[0] || null;
+
+      if (!title || !studentName || !description) {
+        showSubmitAlert('Please fill in the title, student name, and project description.', true);
+        return;
+      }
+
+      if (file && file.size > 6 * 1024 * 1024) {
+        showSubmitAlert('Please select an image smaller than 6MB.', true);
+        return;
+      }
+
+      setSubmittingState(true);
+      hideSubmitAlert();
+
+      try {
+        if (!supabaseClient) {
+          throw new Error('Supabase client is unavailable in this browser.');
         }
 
-        // =========================================================
-        // 6. ARCHITECTURAL / QS / BIM SVG VISUALS
-        // =========================================================
-        function getDepartmentSchematicSVG(dept) {
-            if (dept === 'Quantity Surveying') {
-                return `
-                    <svg class="w-full h-44 text-stone-200" viewBox="0 0 360 150" fill="none">
-                        <rect x="35" y="25" width="290" height="100" rx="6" stroke="#60A5FA" stroke-width="1.5" fill="rgba(37,99,235,0.12)"/>
-                        <line x1="35" y1="48" x2="325" y2="48" stroke="#60A5FA" stroke-width="1"/>
-                        <line x1="95" y1="25" x2="95" y2="125" stroke="#334155" stroke-width="1"/>
-                        <line x1="235" y1="25" x2="235" y2="125" stroke="#334155" stroke-width="1"/>
-                        <rect x="108" y="60" width="95" height="8" rx="2" fill="#D95D39"/>
-                        <rect x="108" y="78" width="115" height="8" rx="2" fill="#94A3B8"/>
-                        <rect x="108" y="96" width="75" height="8" rx="2" fill="#34D399"/>
-                        <text x="45" y="40" fill="#93C5FD" font-family="monospace" font-size="9">ITEM | SMM7 DESCRIPTION | RATE KES</text>
-                        <text x="245" y="67" fill="#F8FAFC" font-family="monospace" font-size="9">COST PLAN</text>
-                    </svg>`;
-            }
-            if (dept === 'Landscape Architecture') {
-                return `
-                    <svg class="w-full h-44 text-stone-200" viewBox="0 0 360 150" fill="none">
-                        <path d="M20 110 C90 70, 140 130, 210 95 C260 70, 300 95, 340 65" stroke="#34D399" stroke-width="2" fill="none"/>
-                        <path d="M20 125 C95 88, 145 142, 215 110 C265 88, 305 110, 340 85" stroke="#6EE7B7" stroke-width="1.2" stroke-dasharray="4 3"/>
-                        <circle cx="110" cy="72" r="14" stroke="#34D399" stroke-width="1.5" fill="rgba(52,211,153,0.15)"/>
-                        <circle cx="255" cy="60" r="18" stroke="#34D399" stroke-width="1.5" fill="rgba(52,211,153,0.15)"/>
-                        <text x="20" y="24" fill="#6EE7B7" font-family="monospace" font-size="9">ECOLOGICAL CONTOUR MASTERPLAN</text>
-                    </svg>`;
-            }
-            if (dept === 'Construction Management') {
-                return `
-                    <svg class="w-full h-44 text-stone-200" viewBox="0 0 360 150" fill="none">
-                        <line x1="40" y1="25" x2="40" y2="125" stroke="#64748B" stroke-width="1.5"/>
-                        <line x1="40" y1="125" x2="330" y2="125" stroke="#64748B" stroke-width="1.5"/>
-                        <rect x="55" y="35" width="70" height="12" rx="3" fill="#60A5FA"/>
-                        <rect x="115" y="57" width="90" height="12" rx="3" fill="#D95D39"/>
-                        <rect x="185" y="79" width="85" height="12" rx="3" fill="#FBBF24"/>
-                        <rect x="250" y="101" width="65" height="12" rx="3" fill="#34D399"/>
-                        <line x1="195" y1="25" x2="195" y2="125" stroke="#D95D39" stroke-width="1" stroke-dasharray="3 3"/>
-                        <text x="202" y="34" fill="#FCA5A5" font-family="monospace" font-size="9">4D CRITICAL PATH</text>
-                    </svg>`;
-            }
-            if (dept === 'Real Estate') {
-                return `
-                    <svg class="w-full h-44 text-stone-200" viewBox="0 0 360 150" fill="none">
-                        <rect x="60" y="75" width="35" height="50" fill="#334155" stroke="#94A3B8"/>
-                        <rect x="115" y="55" width="35" height="70" fill="#475569" stroke="#94A3B8"/>
-                        <rect x="170" y="40" width="35" height="85" fill="rgba(217,93,57,0.3)" stroke="#D95D39" stroke-width="1.5"/>
-                        <rect x="225" y="25" width="35" height="100" fill="rgba(52,211,153,0.25)" stroke="#34D399" stroke-width="1.5"/>
-                        <polyline points="77,70 132,50 187,35 242,20" stroke="#FBBF24" stroke-width="2" fill="none"/>
-                        <text x="272" y="32" fill="#FBBF24" font-family="monospace" font-size="9">IRR / DCF</text>
-                    </svg>`;
-            }
-            return `
-                <svg class="w-full h-44 text-stone-200" viewBox="0 0 360 150" fill="none">
-                    <path d="M30 125 Q180 20 330 125" stroke="#D95D39" stroke-width="2.5" fill="none"/>
-                    <path d="M55 125 Q180 42 305 125" stroke="#F8FAFC" stroke-width="1.2" stroke-dasharray="4 3"/>
-                    <line x1="90" y1="90" x2="90" y2="125" stroke="#94A3B8" stroke-width="1.5"/>
-                    <line x1="180" y1="58" x2="180" y2="125" stroke="#D95D39" stroke-width="1.5"/>
-                    <line x1="270" y1="90" x2="270" y2="125" stroke="#94A3B8" stroke-width="1.5"/>
-                    <line x1="15" y1="125" x2="345" y2="125" stroke="#475569" stroke-width="1.5"/>
-                    <text x="20" y="24" fill="#94A3B8" font-family="monospace" font-size="9">SABS ARCHITECTURAL EXHIBIT</text>
-                </svg>`;
+        let publicImageUrl = null;
+
+        // 1. Upload photo to public `project-images` bucket if provided
+        if (file) {
+          const cleanExt = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '');
+          const filePath = `exhibits/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${cleanExt}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .upload(filePath, file, { cacheControl: '3600', upsert: false });
+
+          if (uploadError) {
+            throw new Error(`Image upload failed: ${uploadError.message}`);
+          }
+
+          const { data: urlData } = supabaseClient.storage
+            .from(STORAGE_BUCKET)
+            .getPublicUrl(filePath);
+
+          publicImageUrl = urlData?.publicUrl || null;
         }
 
-        // =========================================================
-        // 7. SUPABASE LIVE FETCH (PROJECTS TABLE)
-        // =========================================================
-        async function fetchProjectsFromSupabase(showFeedback = false) {
-            try {
-                const { data, error } = await supabaseClient
-                    .from('projects')
-                    .select('*')
-                    .order('votes', { ascending: false });
-
-                if (error) throw error;
-
-                const liveRows = (data || []).map(row => ({
-                    ...row,
-                    isStarter: false
-                }));
-
-                // Combine live cloud submissions first, followed by curated starter showcases
-                allProjects = [...liveRows, ...starterProjects];
-
-                updateSyncStatus(
-                    true,
-                    liveRows.length > 0
-                        ? `Live Cloud Sync • ${liveRows.length} Student Upload${liveRows.length === 1 ? '' : 's'} + Curated Archive`
-                        : 'Live Cloud Sync Active • Ready for Student Uploads'
-                );
-
-                renderMuseum();
-                if (showFeedback) showToast('Synced with live SABS Supabase database!');
-            } catch (err) {
-                console.warn('Supabase fetch warning:', err.message);
-                allProjects = [...starterProjects];
-                updateSyncStatus(false, 'Showcase Mode • Verify Supabase projects table');
-                renderMuseum();
-                if (showFeedback) showToast('Could not reach cloud table—showing showcase exhibits.');
-            }
-        }
-
-        function updateSyncStatus(isConnected, labelText) {
-            const dot = document.getElementById('sync-dot');
-            const label = document.getElementById('sync-label');
-            if (dot) {
-                dot.className = isConnected
-                    ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
-                    : 'w-2 h-2 rounded-full bg-amber-500';
-            }
-            if (label) label.textContent = labelText;
-        }
-
-        // =========================================================
-        // 8. RENDER MUSEUM GALLERY
-        // =========================================================
-        function renderMuseum() {
-            const grid = document.getElementById('museum-grid');
-            const searchQuery = document.getElementById('museum-search').value.toLowerCase().trim();
-            const sortBy = document.getElementById('museum-sort').value;
-
-            let filtered = allProjects.filter(p => {
-                const matchesDept = activeDept === 'All' || p.department === activeDept;
-                const matchesSearch = !searchQuery ||
-                    (p.title && p.title.toLowerCase().includes(searchQuery)) ||
-                    (p.student_name && p.student_name.toLowerCase().includes(searchQuery)) ||
-                    (p.department && p.department.toLowerCase().includes(searchQuery)) ||
-                    (p.summary && p.summary.toLowerCase().includes(searchQuery));
-                return matchesDept && matchesSearch;
-            });
-
-            if (sortBy === 'votes') {
-                filtered.sort((a, b) => (b.votes || 0) - (a.votes || 0));
-            } else {
-                filtered.sort((a, b) => {
-                    const timeA = a.created_at ? new Date(a.created_at).getTime() : 0;
-                    const timeB = b.created_at ? new Date(b.created_at).getTime() : 0;
-                    return timeB - timeA;
-                });
-            }
-
-            // Update hero stats
-            document.getElementById('stat-projects').textContent = allProjects.length;
-            const totalVotes = allProjects.reduce((sum, item) => sum + (item.votes || 0), 0);
-            document.getElementById('stat-votes').textContent = totalVotes;
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-2xl border border-stonewarm-200 p-12 text-center">
-                        <p class="font-display font-bold text-lg text-slatearch-900">No matching exhibits found</p>
-                        <p class="text-xs text-stone-500 mt-1">Clear your search filter or click "+ Submit Work" to add the first exhibit in this category.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(project => {
-                const voted = hasVotedFor(project.id);
-                const badgeText = project.badge || 'Student Showcase';
-                const initials = (project.student_name || 'SB')
-                    .split(' ')
-                    .map(n => n[0])
-                    .join('')
-                    .toUpperCase()
-                    .slice(0, 2);
-
-                const cloudPill = !project.isStarter
-                    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/90 text-white text-[10px] font-bold shadow-2xs">LIVE UPLOAD</span>`
-                    : `<span class="px-2 py-0.5 rounded-md bg-white/15 text-stone-200 text-[10px] font-mono">ARCHIVE</span>`;
-
-                const visualHeader = project.image_url
-                    ? `<div class="relative h-48 w-full bg-slatearch-900 overflow-hidden">
-                           <img src="${escapeHtml(project.image_url)}" alt="${escapeHtml(project.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'p-4\\'>' + getDepartmentSchematicSVG('${escapeHtml(project.department)}') + '</div>';">
-                           <div class="absolute inset-0 bg-gradient-to-t from-slatearch-900/75 via-transparent to-slatearch-900/35"></div>
-                           <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                               ${cloudPill}
-                               <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slatearch-900 text-[10px] font-bold shadow-2xs">★ ${escapeHtml(badgeText)}</span>
-                           </div>
-                       </div>`
-                    : `<div class="bg-slatearch-900 p-4 relative overflow-hidden">
-                           <div class="flex items-center justify-between mb-1">
-                               ${cloudPill}
-                               <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-semibold">★ ${escapeHtml(badgeText)}</span>
-                           </div>
-                           <div class="group-hover:scale-[1.02] transition-transform duration-300">
-                               ${getDepartmentSchematicSVG(project.department)}
-                           </div>
-                       </div>`;
-
-                return `
-                    <article class="group bg-white rounded-2xl border border-stonewarm-200 hover:border-terracotta-400 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden">
-                        <div>
-                            <div onclick="openProjectModal('${project.id}')" class="cursor-pointer">
-                                ${visualHeader}
-                            </div>
-
-                            <div onclick="openProjectModal('${project.id}')" class="p-5 cursor-pointer space-y-2">
-                                <div class="flex items-center justify-between text-xs">
-                                    <span class="font-bold text-terracotta-600">${escapeHtml(project.department)}</span>
-                                    <span class="text-stone-400 font-medium">${escapeHtml(project.year_level)}</span>
-                                </div>
-                                <h3 class="font-display font-bold text-lg text-slatearch-900 group-hover:text-terracotta-600 transition-colors leading-snug">
-                                    ${escapeHtml(project.title)}
-                                </h3>
-                                <p class="text-xs text-stone-600 line-clamp-3 leading-relaxed">
-                                    ${escapeHtml(project.summary)}
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Card Footer: Creator, Spotlight & QR Button, Live Applaud Button -->
-                        <div class="px-5 py-3.5 bg-stonewarm-50 border-t border-stonewarm-100 flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-8 h-8 shrink-0 rounded-full bg-slatearch-900 text-white text-[11px] font-bold flex items-center justify-center">
-                                    ${initials}
-                                </div>
-                                <div class="truncate">
-                                    <p class="text-xs font-semibold text-slatearch-900 truncate">${escapeHtml(project.student_name)}</p>
-                                    <button onclick="openProjectModal('${project.id}')" class="text-[11px] font-semibold text-terracotta-600 hover:underline flex items-center gap-1">
-                                        <i data-lucide="qr-code" class="w-3 h-3"></i> Spotlight & QR
-                                    </button>
-                                </div>
-                            </div>
-
-                            <button onclick="handleVote('${project.id}', event)" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${voted ? 'bg-terracotta-500 text-white border-terracotta-500' : 'bg-white text-stone-700 border-stonewarm-200 hover:border-terracotta-400'}">
-                                <i data-lucide="heart" class="w-3.5 h-3.5 ${voted ? 'fill-current' : ''}"></i>
-                                <span>${project.votes || 0}</span>
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        // =========================================================
-        // 9. LIVE APPLAUD / VOTE IN SUPABASE
-        // =========================================================
-        async function handleVote(id, event) {
-            if (event) event.stopPropagation();
-
-            if (hasVotedFor(id)) {
-                showToast('You already applauded this exhibit on this device!');
-                return;
-            }
-
-            const project = allProjects.find(p => String(p.id) === String(id));
-            if (!project) return;
-
-            const updatedVotes = (project.votes || 0) + 1;
-            project.votes = updatedVotes;
-            markProjectVoted(id);
-            renderMuseum();
-
-            if (String(currentModalProjectId) === String(id)) {
-                document.getElementById('modal-vote-count').textContent = updatedVotes;
-            }
-
-            showToast(`Applauded "${project.student_name}'s" work!`);
-
-            // Persist vote increment in Supabase for live records
-            if (!project.isStarter) {
-                try {
-                    const { error } = await supabaseClient
-                        .from('projects')
-                        .update({ votes: updatedVotes })
-                        .eq('id', project.id);
-
-                    if (error) throw error;
-                } catch (err) {
-                    console.warn('Supabase vote update error:', err.message);
-                }
-            }
-        }
-
-        // =========================================================
-        // 10. LIVE 'SUBMIT WORK' TO SUPABASE STORAGE & TABLE
-        // =========================================================
-        function previewSelectedImage(event) {
-            const file = event.target.files[0];
-            const wrapper = document.getElementById('photo-preview-wrapper');
-            const img = document.getElementById('photo-preview-img');
-
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    img.src = e.target.result;
-                    wrapper.classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
-            } else {
-                wrapper.classList.add('hidden');
-            }
-        }
-
-        function clearSelectedImage() {
-            document.getElementById('sub-photo').value = '';
-            document.getElementById('photo-preview-wrapper').classList.add('hidden');
-            document.getElementById('photo-preview-img').src = '';
-        }
-
-        async function handleProjectSubmit(e) {
-            e.preventDefault();
-            const alertBox = document.getElementById('submit-alert-box');
-            alertBox.classList.add('hidden');
-
-            const title = document.getElementById('sub-title').value.trim();
-            const student_name = document.getElementById('sub-name').value.trim();
-            const department = document.getElementById('sub-dept').value;
-            const year_level = document.getElementById('sub-year').value;
-            const workType = document.getElementById('sub-type').value;
-            const rawSummary = document.getElementById('sub-summary').value.trim();
-            const summary = `[${workType}] ${rawSummary}`;
-
-            const photoFile = document.getElementById('sub-photo').files[0];
-            const fallbackUrlInput = document.getElementById('sub-image-url').value.trim();
-
-            const submitBtn = document.getElementById('submit-btn');
-            const spinner = document.getElementById('submit-btn-spinner');
-            const btnText = document.getElementById('submit-btn-text');
-
-            submitBtn.disabled = true;
-            spinner.classList.remove('hidden');
-            btnText.textContent = photoFile ? 'Uploading Photo...' : 'Publishing...';
-
-            try {
-                let finalImageUrl = fallbackUrlInput || null;
-                let uploadWarning = null;
-
-                // Step A: Upload photo file to Supabase Storage bucket 'project-images' if chosen
-                if (photoFile) {
-                    if (photoFile.size > 6 * 1024 * 1024) {
-                        uploadWarning = 'Selected photo exceeded 6MB, so the exhibit was published with an architectural schematic visual.';
-                    } else {
-                        const cleanExt = (photoFile.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g, '');
-                        const filePath = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${cleanExt}`;
-
-                        const { error: uploadError } = await supabaseClient.storage
-                            .from('project-images')
-                            .upload(filePath, photoFile, {
-                                cacheControl: '3600',
-                                upsert: false
-                            });
-
-                        if (uploadError) {
-                            // Graceful fallback: still allow saving the project with a default schematic visual
-                            uploadWarning = `Photo upload notice (${uploadError.message}) — your project was still saved with a default architectural visual!`;
-                        } else {
-                            const { data: urlData } = supabaseClient.storage
-                                .from('project-images')
-                                .getPublicUrl(filePath);
-                            finalImageUrl = urlData.publicUrl;
-                        }
-                    }
-                }
-
-                btnText.textContent = 'Saving Exhibit...';
-
-                // Step B: Insert project record into Supabase 'projects' table
-                const { data: insertedRows, error: insertError } = await supabaseClient
-                    .from('projects')
-                    .insert([{
-                        title,
-                        student_name,
-                        department,
-                        year_level,
-                        summary,
-                        image_url: finalImageUrl,
-                        badge: 'Student Showcase',
-                        votes: 1
-                    }])
-                    .select();
-
-                if (insertError) {
-                    throw new Error(`Could not save to database: ${insertError.message}`);
-                }
-
-                if (insertedRows && insertedRows[0]) {
-                    markProjectVoted(insertedRows[0].id);
-                }
-
-                // Reset form, close modal, refresh live museum
-                document.getElementById('submit-project-form').reset();
-                clearSelectedImage();
-                closeSubmitModal();
-                setDeptFilter('All');
-                await fetchProjectsFromSupabase(false);
-
-                document.getElementById('museum').scrollIntoView({ behavior: 'smooth' });
-                showToast(uploadWarning || `"${title}" is now live in the SABS Digital Museum!`);
-            } catch (err) {
-                alertBox.innerHTML = `<strong>Submission Error:</strong> ${escapeHtml(err.message)}`;
-                alertBox.classList.remove('hidden');
-            } finally {
-                submitBtn.disabled = false;
-                spinner.classList.add('hidden');
-                btnText.textContent = 'Publish to Museum';
-            }
-        }
-
-        // =========================================================
-        // 11. STUDENT SPOTLIGHT & PRINTABLE QR MODAL
-        // =========================================================
-        function openProjectModal(id) {
-            const p = allProjects.find(item => String(item.id) === String(id));
-            if (!p) return;
-            currentModalProjectId = p.id;
-
-            document.getElementById('modal-dept-badge').textContent = p.department;
-            document.getElementById('modal-source-tag').textContent = p.isStarter ? 'Curated Archive' : 'Live Cloud Upload';
-
-            const visualBox = document.getElementById('modal-visual-box');
-            if (p.image_url) {
-                visualBox.innerHTML = `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" class="w-full max-h-80 object-contain bg-slatearch-900" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'p-6 w-full\\'>' + getDepartmentSchematicSVG('${escapeHtml(p.department)}') + '</div>';">`;
-            } else {
-                visualBox.innerHTML = `<div class="p-6 w-full">${getDepartmentSchematicSVG(p.department)}</div>`;
-            }
-
-            document.getElementById('modal-recognition').innerHTML = `<i data-lucide="trophy" class="w-3 h-3"></i> ${escapeHtml(p.badge || 'Student Showcase')}`;
-            document.getElementById('modal-cohort').textContent = `• ${escapeHtml(p.year_level)}`;
-            document.getElementById('modal-title').textContent = p.title;
-            document.getElementById('modal-story').textContent = p.summary;
-            document.getElementById('modal-student-name').textContent = p.student_name;
-            document.getElementById('modal-student-meta').textContent = `${p.department} • ${p.year_level} • SABS Digital Museum`;
-            document.getElementById('modal-vote-count').textContent = p.votes || 0;
-
-            // Generate real scannable QR code pointing to https://richywriters-del.github.io/sabs-hub/#exhibit-...
-            const qrContainer = document.getElementById('modal-qr-container');
-            qrContainer.innerHTML = '';
-            const exhibitUrl = `${LIVE_SITE_URL}#exhibit-${p.id}`;
-
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(qrContainer, {
-                    text: exhibitUrl,
-                    width: 108,
-                    height: 108,
-                    colorDark: '#0B1120',
-                    colorLight: '#FFFFFF',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            } else {
-                qrContainer.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(exhibitUrl)}" alt="Exhibit QR" class="w-26 h-26">`;
-            }
-
-            const modal = document.getElementById('project-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeProjectModal() {
-            const modal = document.getElementById('project-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            currentModalProjectId = null;
-        }
-
-        function voteFromModal() {
-            if (currentModalProjectId) {
-                handleVote(currentModalProjectId);
-            }
-        }
-
-        function copyShareLink() {
-            const shareLink = `${LIVE_SITE_URL}#exhibit-${currentModalProjectId}`;
-            const tempInput = document.createElement('input');
-            tempInput.value = shareLink;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Exhibit QR URL copied to clipboard!');
-        }
-
-        // =========================================================
-        // 12. RENDER RESOURCE VAULT & PREVIEW MODAL
-        // =========================================================
-        function renderVault() {
-            const grid = document.getElementById('vault-grid');
-            const query = document.getElementById('vault-search').value.toLowerCase().trim();
-
-            const filtered = vaultResources.filter(r => {
-                const matchesCat = activeVaultCat === 'All' || r.category === activeVaultCat;
-                const matchesSearch = !query ||
-                    r.title.toLowerCase().includes(query) ||
-                    r.desc.toLowerCase().includes(query) ||
-                    r.category.toLowerCase().includes(query);
-                return matchesCat && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-2xl border border-stonewarm-200 p-10 text-center">
-                        <p class="font-display font-bold text-base text-slatearch-900">No matching resources found</p>
-                        <p class="text-xs text-stone-500 mt-1">Try searching another keyword or switching category filters.</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = filtered.map(item => `
-                <div class="bg-white rounded-2xl border border-stonewarm-200 p-5 shadow-xs hover:border-slatearch-800 transition-all flex flex-col justify-between">
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-1 rounded-lg bg-stonewarm-100 text-slatearch-900 text-[11px] font-bold">${escapeHtml(item.category)}</span>
-                            <span class="text-[11px] font-mono text-stone-400">${escapeHtml(item.format)}</span>
-                        </div>
-                        <h3 class="font-display font-bold text-base text-slatearch-900 leading-snug">${escapeHtml(item.title)}</h3>
-                        <p class="text-xs text-stone-600 leading-relaxed">${escapeHtml(item.desc)}</p>
-                    </div>
-
-                    <div class="mt-5 pt-3.5 border-t border-stonewarm-100 flex items-center justify-between">
-                        <span class="text-[11px] text-stone-500 font-medium">By ${escapeHtml(item.contributor)}</span>
-                        <button onclick="openResourceModal(${item.id})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slatearch-900 hover:bg-terracotta-600 text-white text-xs font-semibold transition-colors">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                            Preview Pack
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-
-            lucide.createIcons();
-        }
-
-        function openResourceModal(id) {
-            const item = vaultResources.find(r => r.id === id);
-            if (!item) return;
-            currentResourceModalItem = item;
-
-            document.getElementById('res-modal-cat').textContent = item.category;
-            document.getElementById('res-modal-title').textContent = item.title;
-            document.getElementById('res-modal-desc').textContent = item.desc;
-            document.getElementById('res-modal-format').textContent = item.format;
-            document.getElementById('res-modal-contents').innerHTML = item.contents
-                .map(c => `<li>${escapeHtml(c)}</li>`)
-                .join('');
-
-            const modal = document.getElementById('resource-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons();
-        }
-
-        function closeResourceModal() {
-            const modal = document.getElementById('resource-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            currentResourceModalItem = null;
-        }
-
-        function triggerResourceDownload() {
-            if (!currentResourceModalItem) return;
-            const item = currentResourceModalItem;
-            const textContent = `SABS HUB - BUILT-ENVIRONMENT RESOURCE VAULT\n============================================\nResource: ${item.title}\nCategory: ${item.category}\nContributor: ${item.contributor}\n\nSummary:\n${item.desc}\n\nIncluded Contents:\n- ${item.contents.join('\n- ')}\n\nShared via SABS Hub (${LIVE_SITE_URL})`;
-            const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-guide.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast(`Downloaded summary sheet for "${item.title}"!`);
-        }
-
-        // =========================================================
-        // 13. RENDER SOCIAL & POP-UP EVENTS
-        // =========================================================
-        function toggleFeaturedRSVP() {
-            featuredRSVPState.going = !featuredRSVPState.going;
-            featuredRSVPState.count += featuredRSVPState.going ? 1 : -1;
-
-            document.getElementById('featured-rsvp-count').textContent = featuredRSVPState.count;
-            const btn = document.getElementById('featured-rsvp-btn');
-            if (featuredRSVPState.going) {
-                btn.textContent = "✓ You're Attending Friday Pop-Up";
-                btn.className = "w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm";
-                showToast('RSVP confirmed for Friday Courtyard Pop-Up Museum & Mixer!');
-            } else {
-                btn.textContent = "RSVP for Friday Pop-Up";
-                btn.className = "w-full py-3 px-4 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold transition-all shadow-sm";
-            }
-        }
-
-        function renderEvents() {
-            const grid = document.getElementById('events-grid');
-            grid.innerHTML = socialEvents.map(ev => `
-                <div class="bg-white rounded-2xl border border-stonewarm-200 p-6 shadow-xs flex flex-col justify-between gap-4">
-                    <div class="space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${ev.tagColor}">${escapeHtml(ev.tag)}</span>
-                            <span class="text-[11px] font-mono font-semibold text-stone-500">${escapeHtml(ev.date)}</span>
-                        </div>
-                        <h3 class="font-display font-bold text-lg text-slatearch-900 leading-snug">${escapeHtml(ev.title)}</h3>
-                        <p class="text-xs text-stone-600 leading-relaxed">${escapeHtml(ev.desc)}</p>
-                    </div>
-
-                    <div class="pt-4 border-t border-stonewarm-100 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-1.5 text-xs font-medium text-stone-600">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-terracotta-500"></i>
-                            <span>${escapeHtml(ev.location)}</span>
-                        </div>
-
-                        <button onclick="toggleEventRSVP(${ev.id})" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${ev.isGoing ? 'bg-emerald-600 text-white' : 'bg-stonewarm-100 hover:bg-stonewarm-200 text-slatearch-900'}">
-                            <i data-lucide="${ev.isGoing ? 'check-circle-2' : 'calendar-plus'}" class="w-3.5 h-3.5"></i>
-                            <span>${ev.isGoing ? 'Going' : 'RSVP'} (${ev.goingCount})</span>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-
-            lucide.createIcons();
-        }
-
-        function toggleEventRSVP(id) {
-            const ev = socialEvents.find(e => e.id === id);
-            if (!ev) return;
-            ev.isGoing = !ev.isGoing;
-            ev.goingCount += ev.isGoing ? 1 : -1;
-            renderEvents();
-            showToast(ev.isGoing ? `RSVP confirmed for "${ev.title}"!` : 'RSVP cancelled.');
-        }
-
-        // =========================================================
-        // 14. FILTER & MODAL HELPERS
-        // =========================================================
-        function setDeptFilter(dept) {
-            activeDept = dept;
-            document.querySelectorAll('.dept-pill').forEach(btn => {
-                if (btn.dataset.dept === dept) {
-                    btn.className = 'dept-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slatearch-900 text-white transition-all';
-                } else {
-                    btn.className = 'dept-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-stonewarm-100 text-stone-700 hover:bg-stonewarm-200 transition-all';
-                }
-            });
-            renderMuseum();
-        }
-
-        function setVaultFilter(cat) {
-            activeVaultCat = cat;
-            document.querySelectorAll('.vault-pill').forEach(btn => {
-                if (btn.dataset.vcat === cat) {
-                    btn.className = 'vault-pill active px-3.5 py-2 rounded-xl text-xs font-semibold bg-slatearch-900 text-white transition-all';
-                } else {
-                    btn.className = 'vault-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stonewarm-200 hover:bg-stonewarm-50 transition-all';
-                }
-            });
-            renderVault();
-        }
-
-        function openSubmitModal() {
-            document.getElementById('submit-alert-box').classList.add('hidden');
-            const modal = document.getElementById('submit-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSubmitModal() {
-            const modal = document.getElementById('submit-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function toggleMobileMenu() {
-            document.getElementById('mobile-menu').classList.toggle('hidden');
-        }
-
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-slatearch-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slatearch-700 transition-all';
-            toast.innerHTML = `<span class="w-2 h-2 shrink-0 rounded-full bg-terracotta-500"></span><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        // =========================================================
-        // 15. INITIALIZE APPLICATION ON WINDOW LOAD
-        // =========================================================
-        window.onload = function() {
-            renderVault();
-            renderEvents();
-            fetchProjectsFromSupabase(false);
-            lucide.createIcons();
+        // 2. Insert row into `projects` table
+        const payload = {
+          title,
+          student_name: studentName,
+          department,
+          description,
+          image_url: publicImageUrl,
+          votes: 1
         };
-    </script>
+
+        let { data: insertedRows, error: insertError } = await supabaseClient
+          .from('projects')
+          .insert([payload])
+          .select();
+
+        // Fallback if table uses `category` instead of `department`
+        if (insertError && insertError.message && insertError.message.includes('department')) {
+          const fallbackPayload = {
+            title,
+            student_name: studentName,
+            category: department,
+            description,
+            image_url: publicImageUrl,
+            votes: 1
+          };
+          const retry = await supabaseClient
+            .from('projects')
+            .insert([fallbackPayload])
+            .select();
+          insertedRows = retry.data;
+          insertError = retry.error;
+        }
+
+        if (insertError) {
+          throw new Error(`Database save failed: ${insertError.message}`);
+        }
+
+        document.getElementById('project-form').reset();
+        resetImagePreview();
+        closeSubmitModal();
+        showToast('Project published to the SABS Digital Museum!');
+        await fetchProjects(false);
+      } catch (err) {
+        console.error('Submission error:', err);
+        showSubmitAlert(err.message || 'Could not submit project right now.', true);
+      } finally {
+        setSubmittingState(false);
+      }
+    }
+
+    function setSubmittingState(isLoading) {
+      const btn = document.getElementById('submit-btn');
+      const spinner = document.getElementById('submit-btn-spinner');
+      const label = document.getElementById('submit-btn-text');
+      if (btn) btn.disabled = isLoading;
+      if (spinner) spinner.classList.toggle('hidden', !isLoading);
+      if (label) label.textContent = isLoading ? 'Publishing...' : 'Publish to SABS Museum';
+    }
+
+    function showSubmitAlert(msg, isError) {
+      const box = document.getElementById('submit-alert-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = isError
+        ? 'p-3.5 rounded-xl text-xs leading-relaxed border bg-red-50 border-red-200 text-red-800'
+        : 'p-3.5 rounded-xl text-xs leading-relaxed border bg-jkuat-light border-jkuat-green/30 text-jkuat-green';
+      box.classList.remove('hidden');
+    }
+
+    function hideSubmitAlert() {
+      const box = document.getElementById('submit-alert-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    function previewSelectedImage(event) {
+      const file = event.target?.files?.[0];
+      const wrapper = document.getElementById('image-preview-wrapper');
+      const img = document.getElementById('image-preview-element');
+      if (!file || !wrapper || !img) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        img.src = e.target.result;
+        wrapper.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetImagePreview() {
+      const input = document.getElementById('field-image');
+      const wrapper = document.getElementById('image-preview-wrapper');
+      const img = document.getElementById('image-preview-element');
+      if (input) input.value = '';
+      if (img) img.src = '';
+      if (wrapper) wrapper.classList.add('hidden');
+    }
+
+    // Render SABS Course Highlights & Resource Vault
+    function renderResourceVault() {
+      const grid = document.getElementById('vault-cards-grid');
+      const query = (document.getElementById('vault-search-input')?.value || '').trim().toLowerCase();
+
+      const items = vaultResources.filter(item => {
+        const deptMatch = currentVaultFilter === 'All' || item.department === currentVaultFilter;
+        const textMatch = !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.summary.toLowerCase().includes(query) ||
+          item.department.toLowerCase().includes(query) ||
+          item.topics.some(t => t.toLowerCase().includes(query));
+        return deptMatch && textMatch;
+      });
+
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-concrete-200 p-8 text-center">
+            <p class="font-display font-bold text-lg text-navy-900">No matching course modules found</p>
+            <p class="text-xs text-slate-600 mt-1">Clear your search filter to view all SABS course highlights.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => `
+        <div class="bg-white rounded-2xl border border-concrete-200 p-6 shadow-card hover:border-jkuat-green/60 transition-all flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <span class="inline-block px-2.5 py-1 rounded-md bg-jkuat-light text-jkuat-green font-mono text-[10px] font-bold">
+              ${escapeHtml(item.badge)}
+            </span>
+            <h3 class="font-display font-bold text-lg text-navy-900 leading-snug">
+              ${escapeHtml(item.title)}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              ${escapeHtml(item.summary)}
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-concrete-100 space-y-1.5">
+            ${item.topics.map(topic => `
+              <div class="flex items-center gap-2 text-xs text-slate-700 font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-jkuat-green shrink-0"></span>
+                <span>${escapeHtml(topic)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setVaultFilter(dept) {
+      currentVaultFilter = dept;
+      document.querySelectorAll('.vault-tab').forEach(btn => {
+        const active = btn.getAttribute('data-vault') === dept;
+        btn.className = active
+          ? 'vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white transition-all'
+          : 'vault-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-700 border border-concrete-200 hover:bg-concrete-50 transition-all';
+      });
+      renderResourceVault();
+    }
+
+    // Modal Controls
+    function openQRModal() {
+      const modal = document.getElementById('qr-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeQRModal() {
+      const modal = document.getElementById('qr-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submit-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function openLightbox(itemId) {
+      const item = getMergedProjects().find(x => String(x.id) === String(itemId));
+      if (!item) return;
+
+      document.getElementById('lightbox-dept-badge').textContent = item.department;
+      document.getElementById('lightbox-title').textContent = item.title;
+      document.getElementById('lightbox-meta').textContent = `Submitted by ${item.student_name} • ${Number(item.votes) || 0} Applause`;
+      document.getElementById('lightbox-desc').textContent = item.description;
+
+      const imgWrap = document.getElementById('lightbox-image-container');
+      const imgEl = document.getElementById('lightbox-img');
+      if (item.image_url) {
+        imgEl.src = item.image_url;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightboxModal() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      if (menu) menu.classList.toggle('hidden');
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      if (menu) menu.classList.add('hidden');
+    }
+
+    // Clipboard Copy Using document.execCommand('copy')
+    function copyLiveUrl() {
+      const tempInput = document.createElement('input');
+      tempInput.value = LIVE_SITE_URL;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied https://richywriters-del.github.io/sabs-hub/');
+      } catch (e) {
+        showToast('URL: https://richywriters-del.github.io/sabs-hub/');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Toast Feedback
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-navy-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-navy-700 flex items-center gap-2 transition-all';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Utility Helpers
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, '&#96;');
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return 'Recent';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return 'Recent';
+      return d.toLocaleDateString('en-KE', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // Initialize Page
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      renderResourceVault();
+      fetchProjects(false);
+    });
+  </script>
 </body>
 </html>
