@@ -102,6 +102,18 @@
       }
     }
   </style>
+  <!-- PWA Manifest & Service Worker -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#006837" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW warning:', err));
+      });
+    }
+  </script>
 </head>
 <body class="bg-concrete-50 text-navy-900 font-sans antialiased selection:bg-jkuat-green selection:text-white">
 
