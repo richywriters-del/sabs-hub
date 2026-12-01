@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JKUAT Student Sign In &amp; Sign Up — SABS Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --border: #E4E4E7;
+      --accent: #14532D;
+      --accent-hover: #166534;
+      --accent-soft: #F0FDF4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 32px;
+    }
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .tab {
+      padding: 9px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      background: var(--bg);
+      color: var(--muted);
+      border: none;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: var(--bg);
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    button[type="submit"]:hover { background: var(--accent-hover); }
+    .msg {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .msg.ok { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid #BBF7D0; }
+    .msg.err { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>SABS Hub Access</h1>
+    <p class="sub">Verified JKUAT student email required (<strong>@students.jkuat.ac.ke</strong>).</p>
+
+    <div class="tabs">
+      <button type="button" id="tab-signin" class="tab active" onclick="switchMode('signin')">Sign In</button>
+      <button type="button" id="tab-signup" class="tab" onclick="switchMode('signup')">Sign Up</button>
+    </div>
+
+    <form id="jkuat-auth-form" onsubmit="handleSubmit(event)">
+      <div class="field" id="name-wrap" style="display: none;">
+        <label for="full-name">Full Name</label>
+        <input type="text" id="full-name" placeholder="e.g., Charles Onyancha" />
+      </div>
+
+      <div class="field" id="reg-wrap" style="display: none;">
+        <label for="reg-no">JKUAT Registration Number</label>
+        <input type="text" id="reg-no" placeholder="e.g., ENG221-0000/2023" />
+      </div>
+
+      <div class="field">
+        <label for="jkuat-email">JKUAT Student Email</label>
+        <input
+          type="email"
+          id="jkuat-email"
+          required
+          pattern=".+@students\.jkuat\.ac\.ke$"
+          placeholder="name@students.jkuat.ac.ke"
+        />
+        <div class="hint">Must end with @students.jkuat.ac.ke and confirm via inbox link/code.</div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" minlength="6" required placeholder="Minimum 6 characters" />
+      </div>
+
+      <button type="submit" id="submit-btn">Sign In</button>
+      <div id="status-msg" class="msg"></div>
+    </form>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://dobxghohnftalruheykh.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_tsNNxphIzKuE-xqXZcH7Fw_B2Uw7jmN';
+    const db = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    let mode = 'signin';
+
+    function isValidJkuatStudentEmail(email) {
+      return /^[^\s@]+@students\.jkuat\.ac\.ke$/i.test(String(email || '').trim());
+    }
+
+    function switchMode(nextMode) {
+      mode = nextMode;
+      const isSignUp = mode === 'signup';
+      document.getElementById('tab-signin').classList.toggle('active', !isSignUp);
+      document.getElementById('tab-signup').classList.toggle('active', isSignUp);
+      document.getElementById('name-wrap').style.display = isSignUp ? 'block' : 'none';
+      document.getElementById('reg-wrap').style.display = isSignUp ? 'block' : 'none';
+      document.getElementById('submit-btn').textContent = isSignUp ? 'Create Student Account' : 'Sign In';
+      hideMessage();
+    }
+
+    function showMessage(text, ok) {
+      const el = document.getElementById('status-msg');
+      el.textContent = text;
+      el.className = 'msg ' + (ok ? 'ok' : 'err');
+    }
+
+    function hideMessage() {
+      const el = document.getElementById('status-msg');
+      el.className = 'msg';
+      el.textContent = '';
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      hideMessage();
+
+      const email = document.getElementById('jkuat-email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const fullName = document.getElementById('full-name').value.trim();
+      const regNo = document.getElementById('reg-no').value.trim().toUpperCase();
+      const btn = document.getElementById('submit-btn');
+
+      if (!isValidJkuatStudentEmail(email)) {
+        showMessage('Access restricted to JKUAT student emails ending in @students.jkuat.ac.ke.', false);
+        return;
+      }
+
+      if (!db || !db.auth) {
+        showMessage('Auth client unavailable.', false);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = mode === 'signup' ? 'Verifying & creating...' : 'Signing in...';
+
+      try {
+        if (mode === 'signup') {
+          const { data, error } = await db.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: fullName,
+                reg_number: regNo,
+                institution: 'JKUAT',
+                jkuat_domain_verified: true
+              }
+            }
+          });
+          if (error) throw error;
+
+          if (data?.user && !data.session) {
+            showMessage('Verification link/code sent to ' + email + '. Confirm it in your JKUAT email to activate your account.', true);
+          } else {
+            showMessage('JKUAT student account created and verified.', true);
+          }
+        } else {
+          const { data, error } = await db.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          if (!data?.user?.email_confirmed_at) {
+            showMessage('Please verify your @students.jkuat.ac.ke email inbox before signing in.', false);
+            return;
+          }
+          showMessage('Signed in as verified JKUAT student (' + email + ').', true);
+        }
+      } catch (err) {
+        showMessage(err.message || 'Authentication failed.', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = mode === 'signup' ? 'Create Student Account' : 'Sign In';
+      }
+    }
+  </script>
+</body>
+</html>
