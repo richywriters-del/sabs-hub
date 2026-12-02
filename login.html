@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JKUAT Student Sign In &amp; Sign Up — SABS Hub</title>
+  <title>JKUAT Student Sign In &amp; SABS Chess — SABS Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:wght@600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -19,6 +19,10 @@
       --accent: #14532D;
       --accent-hover: #166534;
       --accent-soft: #F0FDF4;
+      --board-light: #FAF9F6;
+      --board-dark: #D4DEC9;
+      --board-sel: #BBF7D0;
+      --board-move: #86EFAC;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -65,28 +69,31 @@
     nav a:hover, nav a.active { color: var(--accent); }
     main {
       flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 32px 24px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px 56px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+      align-items: start;
     }
     .card {
-      width: 100%;
-      max-width: 450px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 32px;
+      padding: 28px;
     }
-    h1 {
+    h1, h2 {
       font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.75rem;
-      margin-bottom: 6px;
+      letter-spacing: -0.015em;
     }
+    h1 { font-size: 1.7rem; margin-bottom: 6px; }
+    h2 { font-size: 1.45rem; margin-bottom: 4px; }
     .sub {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .tabs {
       display: grid;
@@ -94,7 +101,7 @@
       border: 1px solid var(--border);
       border-radius: 4px;
       overflow: hidden;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .tab {
       padding: 9px;
@@ -109,32 +116,32 @@
       background: var(--ink);
       color: #FFFFFF;
     }
-    .field { margin-bottom: 14px; }
+    .field { margin-bottom: 13px; }
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       margin-bottom: 5px;
     }
     input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid var(--border);
       border-radius: 4px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       background: var(--bg);
     }
     .hint {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       margin-top: 4px;
     }
     .btn {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 4px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       cursor: pointer;
       text-align: center;
@@ -152,24 +159,22 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--ink);
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .btn-secondary:hover { border-color: var(--ink); }
     .msg {
       margin-top: 14px;
       padding: 10px 12px;
       border-radius: 4px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       display: none;
     }
     .msg.ok { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid #BBF7D0; }
     .msg.err { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
-    .member-panel {
-      display: none;
-    }
+    .member-panel { display: none; }
     .member-badge {
       display: inline-block;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -178,18 +183,77 @@
       border: 1px solid #BBF7D0;
       padding: 3px 8px;
       border-radius: 3px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .member-meta {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 14px;
-      margin: 14px 0 18px;
-      font-size: 0.88rem;
+      padding: 12px 14px;
+      margin: 12px 0 16px;
+      font-size: 0.86rem;
     }
-    .member-meta p { margin-bottom: 6px; }
+    .member-meta p { margin-bottom: 5px; }
     .member-meta p:last-child { margin-bottom: 0; }
+
+    /* SABS Chess Break Module */
+    .chess-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chess-kicker {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+    }
+    .chess-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+    .chess-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--ink);
+      user-select: none;
+    }
+    .sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.35rem, 3.6vw, 2.2rem);
+      cursor: pointer;
+      line-height: 1;
+      position: relative;
+    }
+    .sq.light { background: var(--board-light); }
+    .sq.dark { background: var(--board-dark); }
+    .sq.selected { background: var(--board-sel); outline: 2px inset var(--accent); }
+    .sq.legal::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(20, 83, 45, 0.45);
+    }
+    .chess-controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chess-controls .btn { margin-top: 0; padding: 8px 12px; font-size: 0.82rem; }
   </style>
 </head>
 <body>
@@ -208,6 +272,7 @@
   </header>
 
   <main>
+    <!-- Column 1: JKUAT Auth & Active Student Session -->
     <div class="card">
       <div id="member-panel" class="member-panel">
         <span id="member-badge" class="member-badge">Verified JKUAT Member</span>
@@ -227,7 +292,7 @@
 
       <div id="auth-panel">
         <h1>SABS Hub Access</h1>
-        <p class="sub">Verified JKUAT student email required (<strong>@students.jkuat.ac.ke</strong>).</p>
+        <p class="sub">Verified <strong>@students.jkuat.ac.ke</strong> email &amp; Kenya location check.</p>
 
         <div class="tabs">
           <button type="button" id="tab-signin" class="tab active" onclick="switchMode('signin')">Sign In</button>
@@ -267,9 +332,28 @@
         </form>
       </div>
     </div>
+
+    <!-- Column 2: SABS Chess Break Game -->
+    <div class="card">
+      <div class="chess-top">
+        <span class="chess-kicker">Studio Break • SABS Chess</span>
+        <span class="mono" style="font-size: 0.72rem; color: var(--subtle);">WHITE (YOU) VS BOT</span>
+      </div>
+      <h2>SABS Chess</h2>
+      <p class="sub">Bothered by long taking-off sheets or studio crits? Play a quick game right here.</p>
+
+      <div id="chess-status" class="chess-status">Your turn (White) — click a piece to move.</div>
+      <div id="chess-board" class="chess-board" role="grid" aria-label="Chess board"></div>
+
+      <div class="chess-controls">
+        <button type="button" class="btn btn-secondary" onclick="resetChess()">New Game</button>
+        <button type="button" class="btn btn-secondary" onclick="undoChessMove()">Undo Move</button>
+      </div>
+    </div>
   </main>
 
   <script>
+    // --- SUPABASE AUTH + KENYA IP CHECK ---
     const SUPABASE_URL = 'https://dobxghohnftalruheykh.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_tsNNxphIzKuE-xqXZcH7Fw_B2Uw7jmN';
     const REDIRECT_URL = 'https://richywriters-del.github.io/sabs-hub/login.html';
@@ -279,6 +363,17 @@
 
     function isValidJkuatStudentEmail(email) {
       return /^[^\s@]+@students\.jkuat\.ac\.ke$/i.test(String(email || '').trim());
+    }
+
+    async function getVisitorCountryCode() {
+      try {
+        const res = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+        if (!res.ok) return null;
+        const info = await res.json();
+        return info && info.country_code ? String(info.country_code).toUpperCase() : null;
+      } catch {
+        return null;
+      }
     }
 
     function showMemberView(user) {
@@ -372,6 +467,16 @@
       }
 
       btn.disabled = true;
+      btn.textContent = 'Checking location...';
+
+      const countryCode = await getVisitorCountryCode();
+      if (countryCode && countryCode !== 'KE') {
+        btn.disabled = false;
+        btn.textContent = mode === 'signup' ? 'Create Student Account' : 'Sign In';
+        showMessage('Sign-in and sign-up are restricted to authorized locations in Kenya.', false);
+        return;
+      }
+
       btn.textContent = mode === 'signup' ? 'Verifying & creating...' : 'Signing in...';
 
       try {
@@ -425,7 +530,372 @@
       hideMessage();
     }
 
-    window.addEventListener('DOMContentLoaded', checkExistingSession);
+    // --- SABS CHESS ENGINE (WHITE VS BOT) ---
+    const GLYPHS = {
+      wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+      bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+    };
+    const PIECE_VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+
+    let chessState = null;
+    let historyStack = [];
+    let selectedSq = null;
+    let legalTargets = [];
+    let gameOver = false;
+
+    function initialChessState() {
+      const backRank = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (let c = 0; c < 8; c++) {
+        board[0][c] = 'b' + backRank[c];
+        board[1][c] = 'bP';
+        board[6][c] = 'wP';
+        board[7][c] = 'w' + backRank[c];
+      }
+      return {
+        board,
+        turn: 'w',
+        castling: { wK: true, wQ: true, bK: true, bQ: true },
+        enPassant: null
+      };
+    }
+
+    function cloneState(st) {
+      return {
+        board: st.board.map(r => [...r]),
+        turn: st.turn,
+        castling: { ...st.castling },
+        enPassant: st.enPassant ? { ...st.enPassant } : null
+      };
+    }
+
+    function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+    function findKing(board, color) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c] === color + 'K') return { r, c };
+        }
+      }
+      return null;
+    }
+
+    function isSquareAttacked(board, r, c, byColor) {
+      const enemy = byColor;
+      const pDir = enemy === 'w' ? 1 : -1;
+      for (const dc of [-1, 1]) {
+        const pr = r + pDir, pc = c + dc;
+        if (inBounds(pr, pc) && board[pr][pc] === enemy + 'P') return true;
+      }
+      const knights = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (const [dr, dc] of knights) {
+        const nr = r + dr, nc = c + dc;
+        if (inBounds(nr, nc) && board[nr][nc] === enemy + 'N') return true;
+      }
+      const orth = [[-1,0],[1,0],[0,-1],[0,1]];
+      for (const [dr, dc] of orth) {
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const p = board[nr][nc];
+          if (p) {
+            if (p[0] === enemy && (p[1] === 'R' || p[1] === 'Q')) return true;
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+      const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+      for (const [dr, dc] of diag) {
+        let nr = r + dr, nc = c + dc;
+        while (inBounds(nr, nc)) {
+          const p = board[nr][nc];
+          if (p) {
+            if (p[0] === enemy && (p[1] === 'B' || p[1] === 'Q')) return true;
+            break;
+          }
+          nr += dr; nc += dc;
+        }
+      }
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc) && board[nr][nc] === enemy + 'K') return true;
+        }
+      }
+      return false;
+    }
+
+    function isInCheck(board, color) {
+      const k = findKing(board, color);
+      if (!k) return false;
+      return isSquareAttacked(board, k.r, k.c, color === 'w' ? 'b' : 'w');
+    }
+
+    function rawMovesForPiece(st, r, c) {
+      const p = st.board[r][c];
+      if (!p) return [];
+      const color = p[0], type = p[1];
+      const opp = color === 'w' ? 'b' : 'w';
+      const moves = [];
+
+      if (type === 'P') {
+        const dir = color === 'w' ? -1 : 1;
+        const startRow = color === 'w' ? 6 : 1;
+        const promoRow = color === 'w' ? 0 : 7;
+        if (inBounds(r + dir, c) && !st.board[r + dir][c]) {
+          moves.push({ r: r + dir, c, promo: r + dir === promoRow ? color + 'Q' : null });
+          if (r === startRow && !st.board[r + 2 * dir][c]) {
+            moves.push({ r: r + 2 * dir, c, epTarget: { r: r + dir, c } });
+          }
+        }
+        for (const dc of [-1, 1]) {
+          const nc = c + dc, nr = r + dir;
+          if (!inBounds(nr, nc)) continue;
+          const target = st.board[nr][nc];
+          if (target && target[0] === opp) {
+            moves.push({ r: nr, c: nc, promo: nr === promoRow ? color + 'Q' : null });
+          }
+          if (st.enPassant && st.enPassant.r === nr && st.enPassant.c === nc) {
+            moves.push({ r: nr, c: nc, epCapture: { r, c: nc } });
+          }
+        }
+      } else if (type === 'N') {
+        for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc) && (!st.board[nr][nc] || st.board[nr][nc][0] === opp)) {
+            moves.push({ r: nr, c: nc });
+          }
+        }
+      } else if (type === 'B' || type === 'R' || type === 'Q') {
+        const dirs = [];
+        if (type === 'B' || type === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (type === 'R' || type === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc)) {
+            if (!st.board[nr][nc]) {
+              moves.push({ r: nr, c: nc });
+            } else {
+              if (st.board[nr][nc][0] === opp) moves.push({ r: nr, c: nc });
+              break;
+            }
+            nr += dr; nc += dc;
+          }
+        }
+      } else if (type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (inBounds(nr, nc) && (!st.board[nr][nc] || st.board[nr][nc][0] === opp)) {
+              moves.push({ r: nr, c: nc });
+            }
+          }
+        }
+        const homeRow = color === 'w' ? 7 : 0;
+        if (r === homeRow && c === 4 && !isInCheck(st.board, color)) {
+          if (st.castling[color + 'K'] && !st.board[homeRow][5] && !st.board[homeRow][6] &&
+              !isSquareAttacked(st.board, homeRow, 5, opp) && !isSquareAttacked(st.board, homeRow, 6, opp)) {
+            moves.push({ r: homeRow, c: 6, castle: 'K' });
+          }
+          if (st.castling[color + 'Q'] && !st.board[homeRow][3] && !st.board[homeRow][2] && !st.board[homeRow][1] &&
+              !isSquareAttacked(st.board, homeRow, 3, opp) && !isSquareAttacked(st.board, homeRow, 2, opp)) {
+            moves.push({ r: homeRow, c: 2, castle: 'Q' });
+          }
+        }
+      }
+      return moves;
+    }
+
+    function applyMove(st, fr, fc, mv) {
+      const next = cloneState(st);
+      const piece = next.board[fr][fc];
+      const color = piece[0];
+      next.board[fr][fc] = null;
+      next.board[mv.r][mv.c] = mv.promo || piece;
+      next.enPassant = mv.epTarget || null;
+
+      if (mv.epCapture) {
+        next.board[mv.epCapture.r][mv.epCapture.c] = null;
+      }
+      if (mv.castle) {
+        const row = color === 'w' ? 7 : 0;
+        if (mv.castle === 'K') {
+          next.board[row][5] = next.board[row][7];
+          next.board[row][7] = null;
+        } else {
+          next.board[row][3] = next.board[row][0];
+          next.board[row][0] = null;
+        }
+      }
+      if (piece === 'wK') { next.castling.wK = false; next.castling.wQ = false; }
+      if (piece === 'bK') { next.castling.bK = false; next.castling.bQ = false; }
+      if (fr === 7 && fc === 7) next.castling.wK = false;
+      if (fr === 7 && fc === 0) next.castling.wQ = false;
+      if (fr === 0 && fc === 7) next.castling.bK = false;
+      if (fr === 0 && fc === 0) next.castling.bQ = false;
+
+      next.turn = color === 'w' ? 'b' : 'w';
+      return next;
+    }
+
+    function getLegalMovesForSquare(st, r, c) {
+      const p = st.board[r][c];
+      if (!p || p[0] !== st.turn) return [];
+      return rawMovesForPiece(st, r, c).filter(mv => {
+        const after = applyMove(st, r, c, mv);
+        return !isInCheck(after.board, p[0]);
+      });
+    }
+
+    function getAllLegalMoves(st, color) {
+      const list = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (st.board[r][c] && st.board[r][c][0] === color) {
+            for (const mv of getLegalMovesForSquare(st, r, c)) {
+              list.push({ fr: r, fc: c, mv });
+            }
+          }
+        }
+      }
+      return list;
+    }
+
+    function evaluateBoard(board) {
+      let score = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p) continue;
+          const val = PIECE_VAL[p[1]] || 0;
+          score += p[0] === 'b' ? val : -val;
+        }
+      }
+      return score;
+    }
+
+    function chooseBotMove(st) {
+      const moves = getAllLegalMoves(st, 'b');
+      if (!moves.length) return null;
+      let bestScore = -Infinity;
+      let bestMoves = [];
+      for (const m of moves) {
+        const next = applyMove(st, m.fr, m.fc, m.mv);
+        let sc = evaluateBoard(next.board) + (Math.random() * 18 - 9);
+        if (isInCheck(next.board, 'w')) sc += 25;
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestMoves = [m];
+        } else if (sc === bestScore) {
+          bestMoves.push(m);
+        }
+      }
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    function updateChessStatus() {
+      const statusEl = document.getElementById('chess-status');
+      const whiteMoves = getAllLegalMoves(chessState, 'w');
+      const blackMoves = getAllLegalMoves(chessState, 'b');
+
+      if (chessState.turn === 'w' && whiteMoves.length === 0) {
+        gameOver = true;
+        statusEl.textContent = isInCheck(chessState.board, 'w')
+          ? 'Checkmate — Bot wins. Click New Game to play again.'
+          : 'Stalemate — Draw game. Click New Game to play again.';
+        return;
+      }
+      if (chessState.turn === 'b' && blackMoves.length === 0) {
+        gameOver = true;
+        statusEl.textContent = isInCheck(chessState.board, 'b')
+          ? 'Checkmate — You win! Click New Game for another round.'
+          : 'Stalemate — Draw game. Click New Game to play again.';
+        return;
+      }
+
+      gameOver = false;
+      const chk = isInCheck(chessState.board, chessState.turn) ? ' • CHECK!' : '';
+      statusEl.textContent = (chessState.turn === 'w' ? 'Your turn (White)' : 'Bot thinking (Black)') + chk;
+    }
+
+    function renderChessBoard() {
+      const boardEl = document.getElementById('chess-board');
+      boardEl.innerHTML = '';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement('button');
+          sq.type = 'button';
+          const isLight = (r + c) % 2 === 0;
+          const isSel = selectedSq && selectedSq.r === r && selectedSq.c === c;
+          const isLegal = legalTargets.some(t => t.r === r && t.c === c);
+          sq.className = `sq ${isLight ? 'light' : 'dark'}${isSel ? ' selected' : ''}${isLegal ? ' legal' : ''}`;
+          const piece = chessState.board[r][c];
+          if (piece) sq.textContent = GLYPHS[piece] || '';
+          sq.onclick = () => onSquareClick(r, c);
+          boardEl.appendChild(sq);
+        }
+      }
+      updateChessStatus();
+    }
+
+    function onSquareClick(r, c) {
+      if (gameOver || chessState.turn !== 'w') return;
+
+      const hitMove = legalTargets.find(t => t.r === r && t.c === c);
+      if (selectedSq && hitMove) {
+        historyStack.push(cloneState(chessState));
+        chessState = applyMove(chessState, selectedSq.r, selectedSq.c, hitMove);
+        selectedSq = null;
+        legalTargets = [];
+        renderChessBoard();
+
+        if (!gameOver && chessState.turn === 'b') {
+          setTimeout(() => {
+            const botMove = chooseBotMove(chessState);
+            if (botMove) {
+              chessState = applyMove(chessState, botMove.fr, botMove.fc, botMove.mv);
+            }
+            renderChessBoard();
+          }, 220);
+        }
+        return;
+      }
+
+      const piece = chessState.board[r][c];
+      if (piece && piece[0] === 'w') {
+        selectedSq = { r, c };
+        legalTargets = getLegalMovesForSquare(chessState, r, c);
+      } else {
+        selectedSq = null;
+        legalTargets = [];
+      }
+      renderChessBoard();
+    }
+
+    function resetChess() {
+      chessState = initialChessState();
+      historyStack = [];
+      selectedSq = null;
+      legalTargets = [];
+      gameOver = false;
+      renderChessBoard();
+    }
+
+    function undoChessMove() {
+      if (!historyStack.length) return;
+      chessState = historyStack.pop();
+      selectedSq = null;
+      legalTargets = [];
+      gameOver = false;
+      renderChessBoard();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkExistingSession();
+      resetChess();
+    });
   </script>
 </body>
 </html>
