@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Guides &amp; Resource Drive — SABS Hub | JKUAT</title>
+  <meta name="description" content="Printable Quantity Surveying SMM taking-off guides, architectural studio standards, and the SABS Google Drive resource vault." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #18181B;
+      --muted: #52525B;
+      --subtle: #71717A;
+      --border: #E4E4E7;
+      --accent: #14532D;
+      --accent-hover: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; line-height: 1.75; }
+    .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); padding: 18px 0; background: var(--bg); }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .nav-links { display: flex; gap: 18px; font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+    a { color: var(--accent); text-decoration: none; }
+    main { padding: 48px 0; }
+    h1, h2, h3 { font-family: 'Newsreader', Georgia, serif; letter-spacing: -0.015em; color: var(--ink); }
+    h1 { font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1.12; margin-bottom: 12px; }
+    .kicker { font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; }
+    .vault-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      padding: 24px 28px;
+      border-radius: 3px;
+      margin: 28px 0 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    .btn-primary {
+      display: inline-block;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border-radius: 3px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .paper-section {
+      padding-top: 36px;
+      margin-top: 36px;
+      border-top: 2px solid var(--ink);
+    }
+    .paper-section h2 { font-size: 1.85rem; margin-bottom: 10px; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--subtle);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    p { color: #27272A; margin-bottom: 16px; }
+    ul, ol { margin: 12px 0 20px 22px; color: #27272A; }
+    li { margin-bottom: 8px; }
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      margin: 20px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+    }
+    .print-btn {
+      padding: 5px 12px;
+      border: 1px solid #D4D4D8;
+      background: var(--surface);
+      border-radius: 3px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      font-size: 0.84rem;
+      color: var(--subtle);
+    }
+    @media print {
+      header, .vault-banner, .print-btn, footer { display: none; }
+      body { background: #FFFFFF; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="index.html" style="font-family: 'Newsreader', serif; font-size: 1.35rem; font-weight: 600; color: #18181B;">SABS Hub</a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="guides.html" class="active">Guides &amp; Vault</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="login.html">Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="kicker">Academic Reference &amp; Cloud Repository</p>
+    <h1>Technical Papers &amp; SABS Resource Vault</h1>
+    <p style="color: var(--muted);">
+      Printable Quantity Surveying measurement papers, architectural studio standards, and direct access to shared SABS lecture notes and templates.
+    </p>
+
+    <!-- Featured Google Drive Resource Vault -->
+    <div class="vault-banner">
+      <div style="max-width: 540px;">
+        <p class="kicker" style="margin-bottom: 4px;">Shared Student Cloud Drive</p>
+        <h2 style="font-size: 1.4rem; margin-bottom: 6px;">SABS Resource Drive (Notes, Templates &amp; Studio Files)</h2>
+        <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 0;">
+          Access shared Quantity Surveying taking-off sheets, past studio references, and built-environment handouts curated for JKUAT cohorts.
+        </p>
+      </div>
+      <a href="https://drive.google.com/drive/folders/1Ao52Hl4jezGeTd5loZKhqO0VTO2G2Jg7?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn-primary">
+        Open Google Drive Vault ↗
+      </a>
+    </div>
+
+    <!-- Paper 01 -->
+    <article id="smm-paper" class="paper-section">
+      <p class="kicker">Paper 01 • Quantity Surveying &amp; Measurement</p>
+      <h2>Standard Method of Measurement (SMM) &amp; Substructure Taking-Off</h2>
+      <div class="meta-row">
+        <span>By <strong>Charles Onyancha (Richy)</strong> • Department of Quantity Surveying, JKUAT</span>
+        <button type="button" class="print-btn" onclick="window.print()">Print / Save PDF</button>
+      </div>
+
+      <p>
+        In Kenyan construction practice, commercial certainty depends on translating architectural and structural drawings into auditable Bills of Quantities (BQ) governed by the <strong>Standard Method of Measurement of Building Works (SMM)</strong>. Every dimension booked on traditional four-column dimension paper must be clear enough for external auditors and studio lecturers to trace without re-measuring the drawing set.
+      </p>
+
+      <div class="formula-box">
+        External Wall Girth (G_ext) = 2 × (External Length + External Width)<br />
+        Trench Centre-Line Girth = G_ext − 4 × (Wall Thickness / 2) + 4 × (Trench Width / 2)
+      </div>
+
+      <ol>
+        <li><strong>Site Clearance &amp; Topsoil Removal:</strong> Measure vegetable soil stripping in square metres (m²), stating average depth (typically 150 mm).</li>
+        <li><strong>Trench Excavation in Depth Stages:</strong> Measure foundation trench excavation in cubic metres (m³), separated into 1.50 m depth stages (0.00–1.50 m, 1.50–3.00 m).</li>
+        <li><strong>Concrete Blinding &amp; Strip Footings:</strong> Measure lean concrete blinding (1:4:8) in square metres when under 100 mm thick, and reinforced concrete strip footings (Class 20) in cubic metres.</li>
+        <li><strong>Foundation Walling &amp; DPC:</strong> Measure natural quarry stone foundation walling in square metres, noting hoop-iron reinforcement every alternate course, followed by bituminous felt damp-proof course in linear metres.</li>
+        <li><strong>Backfilling, Hardcore &amp; Oversite Concrete:</strong> Deduct displaced substructure volumes from excavated spoil, then measure compacted hardcore bed, murram blinding, anti-termite treatment, 1000-gauge polythene DPM, BRC mesh, and ground-floor slab concrete.</li>
+      </ol>
+    </article>
+
+    <!-- Paper 02 -->
+    <article id="studio-paper" class="paper-section">
+      <p class="kicker">Paper 02 • Architectural Studio &amp; Detailing</p>
+      <h2>Working Drawings, Tropical Sections &amp; 1:50 Scale Models for Studio Crits</h2>
+      <div class="meta-row">
+        <span>By <strong>SABS Editorial Desk</strong> • JKUAT Juja</span>
+        <a href="https://drive.google.com/drive/folders/1Ao52Hl4jezGeTd5loZKhqO0VTO2G2Jg7?usp=drive_link" target="_blank" rel="noopener noreferrer">Download Studio Templates ↗</a>
+      </div>
+
+      <p>
+        During final architectural jury critiques at SABS, examiners evaluate structural clarity, climatic responsiveness, and buildability alongside spatial form. Organizing presentation sheets and scale models around clear technical hierarchy ensures your design intent reads immediately.
+      </p>
+
+      <ul>
+        <li><strong>1:500 Site &amp; Microclimate Plan:</strong> Show prevailing wind vectors, equatorial solar path angles, site contours, storm-water drainage falls, and vehicular/pedestrian separation.</li>
+        <li><strong>1:100 Floor Plans &amp; Elevations:</strong> Maintain aligned structural grid lines, consistent wall line-weights, door/window schedules, and datum levels across every sheet.</li>
+        <li><strong>1:20 / 1:50 Environmental Wall Sections:</strong> Cut through primary spaces to illustrate roof overhang shading, stack-ventilation clerestories, foundation damp-proofing, and rainwater harvesting gutters.</li>
+        <li><strong>1:50 Physical Sectional Models:</strong> Use restrained monochromatic materials (basswood, grey chipboard, or matte card) so load paths from roof trusses to foundations read clearly under studio lighting.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer class="container">
+    <p>© 2026 SABS Hub • <a href="index.html">Home</a> • <a href="guides.html">Guides &amp; Vault</a> • <a href="about.html">About</a> • <a href="contact.html">Contact</a> • <a href="privacy.html">Privacy</a> • <a href="login.html">Sign In</a></p>
+  </footer>
+</body>
+</html>
