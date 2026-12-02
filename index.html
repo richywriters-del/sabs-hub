@@ -4,19 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SABS Hub — Built Environment Journal &amp; Studio Archive | JKUAT</title>
-  <meta name="description" content="An academic publication, Quantity Surveying reference archive, and student studio showcase for the School of Architecture and Building Sciences at JKUAT." />
+  <meta name="description" content="An academic publication, Quantity Surveying reference archive, resource vault, and student studio showcase for the School of Architecture and Building Sciences at JKUAT." />
 
-  <!-- PWA & Mobile Meta -->
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="jkuat-logo.png" />
   <meta name="theme-color" content="#14532D" />
 
-  <!-- Editorial Typography: Newsreader (Serif) & Inter (Sans) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
-
-  <!-- Supabase JS v2 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -27,16 +23,13 @@
       --muted: #52525B;
       --subtle: #71717A;
       --border: #E4E4E7;
+      --border-strong: #D4D4D8;
       --accent: #14532D;
       --accent-hover: #166534;
       --accent-soft: #F0FDF4;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       background-color: var(--bg);
@@ -54,18 +47,15 @@
       color: var(--ink);
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    a { color: inherit; text-decoration: none; }
 
     .container {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Top Publication Masthead */
     header {
       border-bottom: 1px solid var(--border);
       background: var(--bg);
@@ -78,74 +68,101 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
+      min-height: 70px;
+      padding: 10px 0;
       gap: 16px;
+      flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-    }
-
-    .brand-title {
-      font-family: 'Newsreader', Georgia, serif;
-      font-size: 1.35rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-sub {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--subtle);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 34px; height: 34px; object-fit: contain; }
+    .brand-title { font-family: 'Newsreader', Georgia, serif; font-size: 1.38rem; font-weight: 600; }
+    .brand-sub { display: block; font-size: 0.7rem; color: var(--subtle); letter-spacing: 0.05em; text-transform: uppercase; }
 
     nav {
       display: flex;
       align-items: center;
-      gap: 22px;
+      flex-wrap: wrap;
+      gap: 18px;
       font-size: 0.875rem;
       font-weight: 500;
       color: var(--muted);
     }
 
-    nav a:hover {
+    nav a:hover, nav a.active { color: var(--accent); }
+
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--surface);
+      font-size: 0.78rem;
+      color: var(--ink);
+    }
+
+    .auth-pill.verified {
+      border-color: #BBF7D0;
+      background: var(--accent-soft);
       color: var(--accent);
     }
 
-    /* Editorial Hero */
+    .signout-link {
+      background: none;
+      border: none;
+      color: var(--subtle);
+      font-size: 0.75rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .issue-strip {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--subtle);
+    }
+
+    .ad-wrapper {
+      display: none;
+      margin: 32px 0;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .ad-wrapper.active { display: block; }
+
     .hero {
-      padding: 64px 0 48px;
+      padding: 56px 0 48px;
       border-bottom: 1px solid var(--border);
     }
 
     .kicker {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--accent);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .hero h1 {
-      font-size: clamp(2.1rem, 4vw, 3.1rem);
-      line-height: 1.12;
-      max-width: 780px;
+      font-size: clamp(2.15rem, 4.2vw, 3.2rem);
+      line-height: 1.1;
+      max-width: 820px;
       margin-bottom: 18px;
     }
 
     .hero p.lead {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       color: var(--muted);
       max-width: 680px;
       margin-bottom: 28px;
@@ -164,17 +181,15 @@
       padding: 10px 18px;
       font-size: 0.875rem;
       font-weight: 500;
-      border-radius: 4px;
-      border: 1px solid var(--border);
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
       background: var(--surface);
       color: var(--ink);
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: border-color 0.15s, background 0.15s;
     }
 
-    .btn:hover {
-      border-color: #A1A1AA;
-    }
+    .btn:hover { border-color: var(--ink); }
 
     .btn-primary {
       background: var(--accent);
@@ -187,29 +202,6 @@
       border-color: var(--accent-hover);
     }
 
-    /* AdSense-Compliant Slot Container (Prevents Cumulative Layout Shift) */
-    .ad-wrapper {
-      margin: 36px 0;
-      padding: 16px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-      min-height: 110px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ad-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--subtle);
-      margin-bottom: 8px;
-    }
-
-    /* Section Layout */
     section {
       padding: 52px 0;
       border-bottom: 1px solid var(--border);
@@ -218,26 +210,18 @@
     .section-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
       margin-bottom: 32px;
     }
 
-    .section-header h2 {
-      font-size: 1.85rem;
-    }
+    .section-header h2 { font-size: 1.9rem; }
+    .section-header p { font-size: 0.92rem; color: var(--muted); max-width: 540px; }
 
-    .section-header p {
-      font-size: 0.92rem;
-      color: var(--muted);
-      max-width: 560px;
-    }
-
-    /* Editorial Articles Grid (High-Value Static Content for Readers & AdSense) */
     .articles-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 32px;
     }
 
@@ -245,12 +229,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding-top: 18px;
+      padding-top: 20px;
       border-top: 2px solid var(--ink);
     }
 
     .article-meta {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
@@ -259,57 +243,35 @@
     }
 
     .article-card h3 {
-      font-size: 1.35rem;
-      line-height: 1.25;
+      font-size: 1.4rem;
+      line-height: 1.24;
       margin-bottom: 10px;
     }
+
+    .article-card h3 a:hover { color: var(--accent); }
 
     .article-card p {
       font-size: 0.92rem;
       color: var(--muted);
-      margin-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .article-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
     .read-link {
-      font-size: 0.85rem;
       font-weight: 600;
       color: var(--accent);
     }
 
-    .read-link:hover {
-      text-decoration: underline;
-    }
+    .read-link:hover { text-decoration: underline; }
 
-    /* Full Featured Guide Essay (On-Page Depth for AdSense Quality) */
-    .essay-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 36px;
-      border-radius: 4px;
-      margin-top: 36px;
-    }
-
-    .essay-box h3 {
-      font-size: 1.65rem;
-      margin-bottom: 12px;
-    }
-
-    .essay-box p {
-      color: var(--muted);
-      margin-bottom: 14px;
-      max-width: 78ch;
-    }
-
-    .essay-box ul {
-      margin: 12px 0 16px 20px;
-      color: var(--muted);
-    }
-
-    .essay-box li {
-      margin-bottom: 6px;
-    }
-
-    /* Live Student Studio Archive (Clean Publication Index) */
     .filter-row {
       display: flex;
       flex-wrap: wrap;
@@ -331,7 +293,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--muted);
-      border-radius: 4px;
+      border-radius: 3px;
       cursor: pointer;
     }
 
@@ -343,75 +305,127 @@
 
     .archive-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 28px;
     }
 
-    .project-item {
+    .dossier-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      overflow: hidden;
+      border-radius: 3px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
     }
 
-    .project-item img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
+    .dossier-media {
+      position: relative;
+      background: #F4F4F5;
       border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .dossier-media img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
       display: block;
     }
 
-    .project-body {
-      padding: 20px;
+    .inspect-tag {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(24, 24, 27, 0.82);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 2px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
-    .project-dept {
+    .dossier-body { padding: 20px; }
+
+    .dossier-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .dossier-dept {
       font-size: 0.72rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
+    }
+
+    .verified-student-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #BBF7D0;
+      padding: 2px 6px;
+      border-radius: 2px;
+    }
+
+    .dossier-body h3 {
+      font-size: 1.25rem;
+      line-height: 1.28;
       margin-bottom: 6px;
     }
 
-    .project-body h3 {
-      font-size: 1.2rem;
-      line-height: 1.3;
-      margin-bottom: 6px;
-    }
-
-    .project-author {
+    .dossier-author {
       font-size: 0.82rem;
       color: var(--subtle);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .project-desc {
-      font-size: 0.88rem;
-      color: var(--muted);
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 12px;
+      padding: 10px 0;
+      margin-bottom: 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
     }
 
-    .project-footer {
+    .spec-label {
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: block;
+      font-size: 0.66rem;
+    }
+
+    .spec-val { color: var(--ink); font-weight: 500; }
+    .dossier-desc { font-size: 0.88rem; color: var(--muted); }
+
+    .dossier-footer {
       padding: 12px 20px;
       border-top: 1px solid var(--border);
       background: #FAFAFA;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .vote-btn {
-      background: none;
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       padding: 4px 10px;
-      border-radius: 4px;
+      border-radius: 3px;
       cursor: pointer;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--ink);
     }
 
@@ -422,11 +436,56 @@
       font-weight: 600;
     }
 
-    /* Clean Submission Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 21, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 60;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox-inner {
+      max-width: 960px;
+      width: 100%;
+      background: var(--surface);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lightbox-img-wrap {
+      background: #18181B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-height: 75vh;
+      overflow: auto;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      display: block;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(24, 24, 27, 0.55);
+      background: rgba(24, 24, 27, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
@@ -434,15 +493,13 @@
       z-index: 50;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      max-width: 520px;
+      border-radius: 3px;
+      max-width: 540px;
       width: 100%;
       padding: 28px;
       max-height: 90vh;
@@ -458,24 +515,22 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .form-group {
-      margin-bottom: 14px;
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
-    .form-group label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; }
 
     .form-group input,
     .form-group select,
     .form-group textarea {
       width: 100%;
       padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
       font-family: inherit;
       font-size: 0.9rem;
       background: var(--bg);
@@ -483,7 +538,7 @@
 
     .alert {
       padding: 10px 12px;
-      border-radius: 4px;
+      border-radius: 3px;
       font-size: 0.84rem;
       margin-bottom: 14px;
       background: #FEF2F2;
@@ -492,27 +547,36 @@
       display: none;
     }
 
-    /* Footer */
     footer {
-      padding: 44px 0;
+      padding: 48px 0;
       font-size: 0.85rem;
       color: var(--muted);
     }
 
     .footer-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 24px;
-      padding-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 32px;
+      padding-bottom: 28px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 20px;
     }
 
+    .citation-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
     .footer-links {
       display: flex;
-      flex-wrap: wrap;
-      gap: 20px;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
     }
 
     .footer-links a:hover {
@@ -520,14 +584,10 @@
       text-decoration: underline;
     }
 
-    @media (max-width: 680px) {
-      nav {
-        gap: 12px;
-        font-size: 0.8rem;
-      }
-      .essay-box {
-        padding: 22px;
-      }
+    @media (max-width: 720px) {
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-links { align-items: flex-start; flex-direction: row; flex-wrap: wrap; gap: 16px; }
+      .form-row-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -544,114 +604,100 @@
       </a>
 
       <nav aria-label="Primary Navigation">
-        <a href="#guides">Technical Guides</a>
-        <a href="#archive">Student Archive</a>
+        <a href="index.html" class="active">Home</a>
+        <a href="guides.html">Guides &amp; Vault</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
         <a href="privacy.html">Privacy</a>
-        <a href="login.html">Sign In</a>
+        <span id="nav-auth-slot">
+          <a href="login.html" class="auth-pill">Student Sign In</a>
+        </span>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- Editorial Hero -->
+    <div class="issue-strip">
+      <span class="mono">VOL. 01 • ISSUE 02 — SEMESTER I, 2026</span>
+      <span>School of Architecture &amp; Building Sciences • JKUAT Juja</span>
+    </div>
+
     <section class="hero">
-      <p class="kicker">School of Architecture &amp; Building Sciences • JKUAT Juja</p>
-      <h1>Technical Reference, Quantity Surveying Guides, and Studio Archive.</h1>
+      <p class="kicker">JKUAT Built Environment Publication &amp; Studio Repository</p>
+      <h1>Measurement Standards, Architectural Dossiers, and Academic Resources.</h1>
       <p class="lead">
-        An academic publication and permanent studio repository curated by Charles Onyancha (Richy) alongside the ICOMSO student community—documenting construction measurement standards, architectural studio work, and built-environment practice in Kenya.
+        An academic publication and permanent studio archive curated by Charles Onyancha (Richy) alongside the ICOMSO student community—documenting Quantity Surveying taking-off workflows, scale models, and shared SABS study materials.
       </p>
       <div class="hero-actions">
-        <a href="#guides" class="btn btn-primary">Read Technical Guides</a>
-        <button type="button" class="btn" onclick="openModal()">Submit Studio Work</button>
-        <a href="https://whatsapp.com/channel/0029VbDAKB72ER6aRDdDLR39" target="_blank" rel="noopener noreferrer" class="btn">ICOMSO Dispatch</a>
+        <a href="guides.html" class="btn btn-primary">Read Guides &amp; Open Drive</a>
+        <button type="button" class="btn" onclick="openModal()">Submit Studio Dossier</button>
+        <a href="https://drive.google.com/drive/folders/1Ao52Hl4jezGeTd5loZKhqO0VTO2G2Jg7?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn">SABS Resource Drive ↗</a>
       </div>
     </section>
 
-    <!-- AdSense-Safe Display Unit Slot -->
-    <div class="ad-wrapper" aria-label="Advertisement">
-      <span class="ad-label">Advertisement</span>
-      <!-- Paste your Google AdSense <ins class="adsbygoogle"> unit right here once approved -->
-      <div style="font-size: 0.8rem; color: #A1A1AA;">Academic &amp; Construction Resource Sponsor Space</div>
-    </div>
+    <div class="ad-wrapper" id="adsense-slot-1" aria-label="Advertisement"></div>
 
-    <!-- Section 1: Substantive Technical & Academic Guides (Core AdSense Content) -->
     <section id="guides">
       <div class="section-header">
         <div>
-          <p class="kicker">Academic Reference</p>
-          <h2>Built Environment &amp; Quantity Surveying Guides</h2>
+          <p class="kicker">Peer Reference Library</p>
+          <h2>Technical Papers &amp; Resource Vault</h2>
         </div>
-        <p>Structured reference notes covering measurement rules, elemental cost planning, and studio documentation for SABS cohorts.</p>
+        <p>Printable reference papers and curated Google Drive folders for SABS Quantity Surveying, Architecture, and Construction Management cohorts.</p>
       </div>
 
       <div class="articles-grid">
         <article class="article-card">
           <div>
-            <p class="article-meta">Quantity Surveying • Measurement</p>
-            <h3>Standard Method of Measurement (SMM) &amp; Substructure Taking-Off</h3>
+            <p class="article-meta">Paper 01 • Quantity Surveying</p>
+            <h3><a href="guides.html#smm-paper">Standard Method of Measurement (SMM) &amp; Substructure Taking-Off</a></h3>
             <p>
-              A disciplined guide to setting out dimension paper, booking centre-line girths for trench excavations, deducting concrete volumes accurately, and compiling clean abstract sheets for tender Bills of Quantities.
+              Dimension paper layout, centre-line trench girth derivations, earthwork depth staging, and concrete/reinforcement deductions for Kenyan building tenders.
             </p>
           </div>
-          <a href="#featured-essay" class="read-link">Read full taking-off guide ↓</a>
+          <div class="article-foot">
+            <span class="mono" style="color: var(--subtle);">PRINTABLE PAPER</span>
+            <a href="guides.html#smm-paper" class="read-link">Read Paper →</a>
+          </div>
         </article>
 
         <article class="article-card">
           <div>
-            <p class="article-meta">Architecture &amp; BIM</p>
-            <h3>Preparing Working Drawings &amp; Scale Models for Studio Crits</h3>
+            <p class="article-meta">Paper 02 • Architectural Studio</p>
+            <h3><a href="guides.html#studio-paper">Working Drawings, Tropical Sections &amp; 1:50 Scale Models</a></h3>
             <p>
-              How to structure site analyses, passive tropical ventilation sections, and 1:50 physical models so external examiners and studio lecturers can trace your design logic at a glance.
+              How to organize site climate analysis, passive cross-ventilation wall sections, and structural joinery models for external studio crits.
             </p>
           </div>
-          <a href="about.html" class="read-link">Explore SABS studio standards →</a>
+          <div class="article-foot">
+            <span class="mono" style="color: var(--subtle);">STUDIO GUIDE</span>
+            <a href="guides.html#studio-paper" class="read-link">Read Guide →</a>
+          </div>
         </article>
 
         <article class="article-card">
           <div>
-            <p class="article-meta">Construction Management</p>
-            <h3>Site Logistics, Critical Path Programming &amp; Contract Administration</h3>
+            <p class="article-meta">Shared Repository • Google Drive</p>
+            <h3><a href="https://drive.google.com/drive/folders/1Ao52Hl4jezGeTd5loZKhqO0VTO2G2Jg7?usp=drive_link" target="_blank" rel="noopener noreferrer">SABS Student Resource Drive &amp; Past Notes</a></h3>
             <p>
-              Key principles of phased site layout, geotechnical foundation checks, interim valuation certificates, and variation account documentation under Kenyan building contracts.
+              Direct cloud folder containing lecture handouts, taking-off templates, studio reference documents, and revision files shared across SABS cohorts.
             </p>
           </div>
-          <a href="contact.html" class="read-link">Contribute a technical note →</a>
+          <div class="article-foot">
+            <span class="mono" style="color: var(--subtle);">GOOGLE DRIVE</span>
+            <a href="https://drive.google.com/drive/folders/1Ao52Hl4jezGeTd5loZKhqO0VTO2G2Jg7?usp=drive_link" target="_blank" rel="noopener noreferrer" class="read-link">Open Drive Folder ↗</a>
+          </div>
         </article>
       </div>
-
-      <!-- Full In-Depth Reference Article (Ensures High Text-to-Code Ratio for AdSense) -->
-      <article id="featured-essay" class="essay-box">
-        <p class="article-meta">Featured Reference Essay • Quantity Surveying Practice</p>
-        <h3>Best Practices in Substructure Taking-Off and Elemental Cost Control</h3>
-        <p>
-          Accurate measurement forms the backbone of commercial certainty in Kenyan construction projects. Before pricing a single cubic metre of concrete or square metre of walling, a Quantity Surveyor must translate architectural and structural drawings into unambiguous, auditable quantities following the Standard Method of Measurement of Building Works.
-        </p>
-        <p>
-          When preparing substructure take-off sheets for academic studio reviews or live tender documentation, follow a strict sequence from ground clearance down to the ground floor slab:
-        </p>
-        <ul>
-          <li><strong>Site Clearance &amp; Topsoil Stripping:</strong> Measure vegetable soil excavation in square metres, clearly stating average depth and disposal or on-site stockpiling instructions.</li>
-          <li><strong>Centre-Line Girth Calculations:</strong> Compute the mean perimeter of external foundation trenches by adjusting external wall dimensions by four times the wall-to-trench offset, then add internal partition trench lengths net of intersections.</li>
-          <li><strong>Excavation &amp; Earthwork Support:</strong> Separate trench excavation into 1.50-metre depth stages, accounting for working space where deep formwork or tanking is specified.</li>
-          <li><strong>Concrete, Reinforcement &amp; Foundation Walling:</strong> Measure plain concrete blinding in square metres (when under 100 mm thick) or cubic metres, reinforced strip footings in cubic metres, high-tensile bar reinforcement in kilogrammes, and load-bearing quarry stone foundation walling in square metres.</li>
-          <li><strong>Backfilling, Hardcore &amp; Damp-Proofing:</strong> Deduct displaced substructure volumes from imported murram filling, specify compacted hardcore bed thickness, and include anti-termite treatment and 1000-gauge polythene damp-proof membranes beneath the oversite concrete slab.</li>
-        </ul>
-        <p>
-          Maintaining clear side-cast waste calculations alongside every dimension column allows peer reviewers, lecturers, and project auditors to verify every figure without re-measuring the entire drawing set.
-        </p>
-      </article>
     </section>
 
-    <!-- Section 2: Live Student Studio & Project Archive (Connected to Supabase) -->
     <section id="archive">
       <div class="section-header">
         <div>
-          <p class="kicker">Live Repository</p>
-          <h2>SABS Student Studio &amp; Research Index</h2>
+          <p class="kicker">Permanent Repository</p>
+          <h2>SABS Student Studio Dossiers</h2>
         </div>
-        <button type="button" class="btn btn-primary" onclick="openModal()">+ Publish Work to Archive</button>
+        <button type="button" class="btn btn-primary" onclick="openModal()">+ Archive Studio Dossier</button>
       </div>
 
       <div class="filter-row">
@@ -662,7 +708,7 @@
           <button type="button" class="tab-btn" onclick="filterDept('Construction Management', this)">Construction Management</button>
           <button type="button" class="tab-btn" onclick="filterDept('Landscape & Real Estate', this)">Landscape &amp; Real Estate</button>
         </div>
-        <span id="sync-label" style="font-size: 0.78rem; color: var(--subtle);">Loading archive...</span>
+        <span id="sync-label" class="mono" style="font-size: 0.75rem; color: var(--subtle);">Syncing index...</span>
       </div>
 
       <div class="archive-grid" id="archive-grid"></div>
@@ -672,16 +718,23 @@
   <footer class="container">
     <div class="footer-grid">
       <div>
-        <strong class="serif" style="font-size: 1.15rem; color: var(--ink);">SABS Hub — JKUAT</strong>
-        <p style="margin-top: 6px; max-width: 420px;">
-          Curated by Charles Onyancha (Richy), Quantity Surveying, JKUAT School of Architecture &amp; Building Sciences.
+        <strong class="serif" style="font-size: 1.2rem; color: var(--ink);">SABS Hub — Built Environment Journal</strong>
+        <p style="margin-top: 6px; max-width: 520px;">
+          Edited and curated by Charles Onyancha (Richy), Department of Quantity Surveying, School of Architecture &amp; Building Sciences, JKUAT Juja.
         </p>
+        <div class="citation-box">
+          <strong style="color: var(--ink);">Academic Citation Format:</strong><br />
+          Author Last Name, Initials. (2026). <em>Title of Paper or Studio Dossier</em>. SABS Hub Built Environment Journal, JKUAT. https://richywriters-del.github.io/sabs-hub/
+        </div>
       </div>
+
       <div class="footer-links">
-        <a href="index.html">Home</a>
-        <a href="about.html">About SABS Hub</a>
-        <a href="contact.html">Contact &amp; Submissions</a>
-        <a href="privacy.html">Privacy Policy</a>
+        <a href="index.html">1. Journal Home</a>
+        <a href="guides.html">2. Guides &amp; Resource Drive</a>
+        <a href="about.html">3. About &amp; Editorial Masthead</a>
+        <a href="contact.html">4. Contact &amp; Contributions</a>
+        <a href="privacy.html">5. Privacy Policy</a>
+        <a href="login.html">6. JKUAT Student Sign In</a>
       </div>
     </div>
     <p style="font-size: 0.78rem; color: var(--subtle);">
@@ -689,11 +742,24 @@
     </p>
   </footer>
 
-  <!-- Minimalist Project Submission Modal -->
+  <!-- Full-Screen Architectural Drawing / Model Lightbox -->
+  <div id="drawing-lightbox" class="lightbox" role="dialog" aria-modal="true" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <strong id="lb-title" class="serif" style="font-size: 1.05rem;">Drawing Plate</strong>
+        <button type="button" class="btn" style="padding: 4px 12px;" onclick="closeLightbox()">Close Plate</button>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lb-img" src="" alt="Full-size studio exhibit" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Studio Dossier Submission Modal -->
   <div id="submit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
     <div class="modal-panel">
       <div class="modal-top">
-        <h3 id="modal-heading" style="font-size: 1.35rem;">Submit Studio Work</h3>
+        <h3 id="modal-heading" style="font-size: 1.35rem;">Archive Studio Dossier</h3>
         <button type="button" class="btn" style="padding: 4px 10px;" onclick="closeModal()">Close</button>
       </div>
 
@@ -702,37 +768,49 @@
 
         <div class="form-group">
           <label for="inp-title">Project or Paper Title *</label>
-          <input type="text" id="inp-title" required placeholder="e.g., Elemental Cost Plan for Timber Studio" />
+          <input type="text" id="inp-title" required placeholder="e.g., Elemental Cost Plan for Reinforced Concrete Frame" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="inp-author">Student Name *</label>
+            <input type="text" id="inp-author" required placeholder="e.g., Charles Onyancha" />
+          </div>
+          <div class="form-group">
+            <label for="inp-dept">Department *</label>
+            <select id="inp-dept">
+              <option value="Quantity Surveying">Quantity Surveying</option>
+              <option value="Architecture">Architecture</option>
+              <option value="Construction Management">Construction Management</option>
+              <option value="Landscape & Real Estate">Landscape &amp; Real Estate</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="inp-year">Cohort / Year Level</label>
+            <input type="text" id="inp-year" placeholder="e.g., Year 3 • Sem I" />
+          </div>
+          <div class="form-group">
+            <label for="inp-scale">Scale / Standard</label>
+            <input type="text" id="inp-scale" placeholder="e.g., SMM / 1:50 Section" />
+          </div>
         </div>
 
         <div class="form-group">
-          <label for="inp-author">Student Name *</label>
-          <input type="text" id="inp-author" required placeholder="e.g., Charles Onyancha" />
+          <label for="inp-desc">Technical Abstract &amp; Methodology *</label>
+          <textarea id="inp-desc" rows="4" required placeholder="Summarize the measurement rules, structural system, cost findings, or design brief..."></textarea>
         </div>
 
         <div class="form-group">
-          <label for="inp-dept">Department *</label>
-          <select id="inp-dept">
-            <option value="Quantity Surveying">Quantity Surveying</option>
-            <option value="Architecture">Architecture</option>
-            <option value="Construction Management">Construction Management</option>
-            <option value="Landscape & Real Estate">Landscape &amp; Real Estate</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="inp-desc">Technical Summary &amp; Methodology *</label>
-          <textarea id="inp-desc" rows="4" required placeholder="Describe the scope, measurement standard, design approach, or findings..."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="inp-file">Exhibit Image (Optional, max 6MB)</label>
+          <label for="inp-file">Drawing Plate or Scale Model Photo (Optional, max 6MB)</label>
           <input type="file" id="inp-file" accept="image/*" />
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
           <button type="button" class="btn" onclick="closeModal()">Cancel</button>
-          <button type="submit" id="save-btn" class="btn btn-primary">Publish Entry</button>
+          <button type="submit" id="save-btn" class="btn btn-primary">Publish Dossier</button>
         </div>
       </form>
     </div>
@@ -749,26 +827,62 @@
       db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
+    async function syncUserSession() {
+      if (!db || !db.auth) return;
+      try {
+        const { data } = await db.auth.getUser();
+        const user = data?.user;
+        if (user && user.email) {
+          const isJkuat = user.email.toLowerCase().endsWith('@students.jkuat.ac.ke');
+          const slot = document.getElementById('nav-auth-slot');
+          const shortHandle = user.email.split('@')[0];
+          slot.innerHTML = `
+            <span class="auth-pill ${isJkuat ? 'verified' : ''}">
+              ${isJkuat ? 'Verified JKUAT' : 'Member'}: ${esc(shortHandle)}
+              <button type="button" class="signout-link" onclick="signOutUser()">Sign out</button>
+            </span>
+          `;
+          const authorInp = document.getElementById('inp-author');
+          if (authorInp && !authorInp.value && user.user_metadata?.full_name) {
+            authorInp.value = user.user_metadata.full_name;
+          }
+        }
+      } catch {}
+    }
+
+    async function signOutUser() {
+      if (db && db.auth) {
+        await db.auth.signOut();
+        window.location.reload();
+      }
+    }
+
     const editorialSeeds = [
       {
         id: 'ref-1',
         title: 'Substructure & Reinforced Concrete Taking-Off Dossier',
         student_name: 'Charles Onyancha (Richy)',
         department: 'Quantity Surveying',
-        description: 'Complete SMM measurement take-off sheets, dimension paper squaring, and elemental cost breakdown prepared for JKUAT SABS studio review.',
+        year_level: 'BSc. QS • Studio Review',
+        scale_std: 'SMM / Dimension Paper',
+        verified_jkuat: true,
+        description: 'Complete SMM measurement take-off sheets, centre-line trench calculations, and elemental cost breakdown prepared for JKUAT SABS studio review.',
         image_url: null,
-        votes: 32,
+        votes: 34,
         created_at: '2026-11-24T08:00:00Z',
         isSeed: true
       },
       {
         id: 'ref-2',
-        title: 'Passive Tropical Courtyard Studio & Timber Truss Study (1:50)',
+        title: 'Passive Tropical Courtyard Studio & Timber Truss Study',
         student_name: 'SABS Architectural Studio III',
         department: 'Architecture',
+        year_level: 'B.Arch • Year 3',
+        scale_std: '1:50 Physical Model',
+        verified_jkuat: true,
         description: 'Scale model and daylighting cross-section investigating shaded academic courtyards, local timber joinery, and rainwater harvesting.',
         image_url: null,
-        votes: 27,
+        votes: 29,
         created_at: '2026-11-25T10:30:00Z',
         isSeed: true
       }
@@ -780,7 +894,7 @@
     async function loadArchive() {
       const label = document.getElementById('sync-label');
       if (!db) {
-        label.textContent = 'Archive Ready';
+        label.textContent = 'INDEX READY';
         renderArchive();
         return;
       }
@@ -794,18 +908,21 @@
 
         liveRows = (data || []).map(r => ({
           id: r.id,
-          title: r.title || 'Untitled Submission',
+          title: r.title || 'Untitled Studio Dossier',
           student_name: r.student_name || 'SABS Student',
           department: r.department || r.category || 'Quantity Surveying',
+          year_level: r.year_level || 'SABS Cohort',
+          scale_std: r.scale_std || 'Studio Submission',
+          verified_jkuat: Boolean(r.verified_jkuat),
           description: r.description || '',
           image_url: r.image_url || null,
           votes: Number(r.votes ?? r.applause ?? 0),
           created_at: r.created_at || new Date().toISOString(),
           isSeed: false
         }));
-        label.textContent = `${liveRows.length + editorialSeeds.length} archived works`;
-      } catch (e) {
-        label.textContent = 'Showing featured archive';
+        label.textContent = `${liveRows.length + editorialSeeds.length} ARCHIVED DOSSIERS`;
+      } catch {
+        label.textContent = 'FEATURED INDEX';
       }
       renderArchive();
     }
@@ -818,7 +935,7 @@
       const voted = getVotes();
 
       if (!all.length) {
-        grid.innerHTML = '<p style="color: var(--muted);">No submissions in this discipline yet.</p>';
+        grid.innerHTML = '<p style="color: var(--muted);">No dossiers archived under this discipline yet.</p>';
         return;
       }
 
@@ -831,21 +948,41 @@
         });
 
         return `
-          <article class="project-item">
+          <article class="dossier-card">
             <div>
-              ${item.image_url ? `<img src="${esc(item.image_url)}" alt="${esc(item.title)}" onerror="this.style.display='none'" />` : ''}
-              <div class="project-body">
-                <p class="project-dept">${esc(item.department)}</p>
+              ${item.image_url ? `
+                <div class="dossier-media" onclick="openLightbox('${esc(item.image_url)}', '${esc(item.title)}')">
+                  <img src="${esc(item.image_url)}" alt="${esc(item.title)}" onerror="this.parentElement.style.display='none'" />
+                  <span class="inspect-tag">Inspect Plate</span>
+                </div>
+              ` : ''}
+              <div class="dossier-body">
+                <div class="dossier-top">
+                  <span class="dossier-dept">${esc(item.department)}</span>
+                  ${item.verified_jkuat ? '<span class="verified-student-tag">JKUAT Verified</span>' : ''}
+                </div>
                 <h3>${esc(item.title)}</h3>
-                <p class="project-author">By ${esc(item.student_name)} • ${dateStr}</p>
-                <p class="project-desc">${esc(item.description)}</p>
+                <p class="dossier-author">By ${esc(item.student_name)} • ${dateStr}</p>
+
+                <div class="spec-grid">
+                  <div>
+                    <span class="spec-label">Cohort / Level</span>
+                    <span class="spec-val">${esc(item.year_level || 'SABS Studio')}</span>
+                  </div>
+                  <div>
+                    <span class="spec-label">Scale / Standard</span>
+                    <span class="spec-val">${esc(item.scale_std || 'Academic Dossier')}</span>
+                  </div>
+                </div>
+
+                <p class="dossier-desc">${esc(item.description)}</p>
               </div>
             </div>
-            <div class="project-footer">
+            <div class="dossier-footer">
               <button type="button" class="vote-btn ${isVoted ? 'voted' : ''}" onclick="endorse('${esc(String(item.id))}')">
-                ${isVoted ? 'Endorsed' : 'Endorse'} (${item.votes})
+                ${isVoted ? 'Peer Endorsed' : 'Endorse'} (${item.votes})
               </button>
-              <span style="color: var(--subtle); font-size: 0.75rem;">${item.isSeed ? 'Reference' : 'Student Entry'}</span>
+              <span class="mono" style="color: var(--subtle); font-size: 0.72rem;">${item.isSeed ? 'REF-VOL.01' : 'STUDENT-ENTRY'}</span>
             </div>
           </article>
         `;
@@ -891,17 +1028,18 @@
       const title = document.getElementById('inp-title').value.trim();
       const student_name = document.getElementById('inp-author').value.trim();
       const department = document.getElementById('inp-dept').value;
+      const year_level = document.getElementById('inp-year').value.trim() || 'SABS Cohort';
       const description = document.getElementById('inp-desc').value.trim();
       const file = document.getElementById('inp-file').files[0];
 
       if (file && file.size > 6 * 1024 * 1024) {
-        errBox.textContent = 'Image must be smaller than 6MB.';
+        errBox.textContent = 'Drawing plate or image must be smaller than 6MB.';
         errBox.style.display = 'block';
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = 'Publishing...';
+      btn.textContent = 'Archiving...';
 
       try {
         let image_url = null;
@@ -918,32 +1056,38 @@
           title,
           student_name,
           department,
+          year_level,
           description,
           image_url,
           votes: 1
         }]);
-
         if (insErr) throw insErr;
 
         document.getElementById('archive-form').reset();
         closeModal();
         await loadArchive();
       } catch (err) {
-        errBox.textContent = err.message || 'Unable to publish entry.';
+        errBox.textContent = err.message || 'Unable to archive dossier.';
         errBox.style.display = 'block';
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Publish Entry';
+        btn.textContent = 'Publish Dossier';
       }
     }
 
-    function openModal() {
-      document.getElementById('submit-modal').classList.add('open');
+    function openLightbox(url, title) {
+      document.getElementById('lb-img').src = url;
+      document.getElementById('lb-title').textContent = title;
+      document.getElementById('drawing-lightbox').classList.add('open');
     }
 
-    function closeModal() {
-      document.getElementById('submit-modal').classList.remove('open');
+    function closeLightbox() {
+      document.getElementById('drawing-lightbox').classList.remove('open');
+      document.getElementById('lb-img').src = '';
     }
+
+    function openModal() { document.getElementById('submit-modal').classList.add('open'); }
+    function closeModal() { document.getElementById('submit-modal').classList.remove('open'); }
 
     function getVotes() {
       try {
@@ -958,14 +1102,18 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
     }
 
-    window.addEventListener('DOMContentLoaded', loadArchive);
+    window.addEventListener('DOMContentLoaded', () => {
+      syncUserSession();
+      loadArchive();
+    });
   </script>
 </body>
 </html>
