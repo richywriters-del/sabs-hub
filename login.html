@@ -22,7 +22,6 @@
       --board-light: #FAF9F6;
       --board-dark: #D4DEC9;
       --board-sel: #BBF7D0;
-      --board-move: #86EFAC;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -69,7 +68,7 @@
     nav a:hover, nav a.active { color: var(--accent); }
     main {
       flex: 1;
-      max-width: 980px;
+      max-width: 1000px;
       width: 100%;
       margin: 0 auto;
       padding: 32px 24px 56px;
@@ -93,7 +92,7 @@
     .sub {
       font-size: 0.86rem;
       color: var(--muted);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .tabs {
       display: grid;
@@ -103,9 +102,17 @@
       overflow: hidden;
       margin-bottom: 18px;
     }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
     .tab {
-      padding: 9px;
-      font-size: 0.86rem;
+      padding: 8px 6px;
+      font-size: 0.8rem;
       font-weight: 500;
       background: var(--bg);
       color: var(--muted);
@@ -202,7 +209,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .chess-kicker {
       font-size: 0.7rem;
@@ -211,9 +218,38 @@
       letter-spacing: 0.07em;
       color: var(--accent);
     }
+    .room-box {
+      display: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .room-box.active { display: block; }
+    .room-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .room-row input {
+      flex: 1;
+      min-width: 120px;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+    }
+    .room-row .btn {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      margin-top: 0;
+    }
     .chess-status {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
       background: var(--bg);
       border: 1px solid var(--border);
@@ -333,14 +369,29 @@
       </div>
     </div>
 
-    <!-- Column 2: SABS Chess Break Game -->
+    <!-- Column 2: SABS Chess (Bot, 2P Same Screen & Online Friend Room) -->
     <div class="card">
       <div class="chess-top">
         <span class="chess-kicker">Studio Break • SABS Chess</span>
-        <span class="mono" style="font-size: 0.72rem; color: var(--subtle);">WHITE (YOU) VS BOT</span>
+        <span id="chess-side-label" class="mono" style="font-size: 0.72rem; color: var(--subtle);">WHITE VS BOT</span>
       </div>
       <h2>SABS Chess</h2>
-      <p class="sub">Bothered by long taking-off sheets or studio crits? Play a quick game right here.</p>
+      <p class="sub">Play against the bot, pass-and-play on one device, or share a room code with a friend.</p>
+
+      <div class="mode-tabs">
+        <button type="button" id="mode-bot" class="tab active" onclick="setGameMode('bot')">vs Bot</button>
+        <button type="button" id="mode-local" class="tab" onclick="setGameMode('local')">2P Same Screen</button>
+        <button type="button" id="mode-room" class="tab" onclick="setGameMode('room')">Friend Room</button>
+      </div>
+
+      <div id="room-box" class="room-box">
+        <div class="room-row">
+          <input type="text" id="room-code-input" maxlength="12" placeholder="ROOM CODE (e.g. SABS1)" />
+          <button type="button" class="btn btn-primary" onclick="createRoom()">Create Room</button>
+          <button type="button" class="btn btn-secondary" onclick="joinRoom()">Join Room</button>
+        </div>
+        <div id="room-info" class="hint" style="margin-top: 6px;">Creator plays White; second player joins as Black.</div>
+      </div>
 
       <div id="chess-status" class="chess-status">Your turn (White) — click a piece to move.</div>
       <div id="chess-board" class="chess-board" role="grid" aria-label="Chess board"></div>
@@ -530,7 +581,7 @@
       hideMessage();
     }
 
-    // --- SABS CHESS ENGINE (WHITE VS BOT) ---
+    // --- SABS CHESS ENGINE (BOT, 2P SAME SCREEN & ONLINE ROOM) ---
     const GLYPHS = {
       wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
       bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
@@ -542,6 +593,10 @@
     let selectedSq = null;
     let legalTargets = [];
     let gameOver = false;
+    let gameMode = 'bot'; // 'bot' | 'local' | 'room'
+    let onlineRole = 'w'; // 'w' or 'b' in 'room' mode
+    let activeRoomCode = '';
+    let roomChannel = null;
 
     function initialChessState() {
       const backRank = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
@@ -795,29 +850,38 @@
       return bestMoves[Math.floor(Math.random() * bestMoves.length)];
     }
 
-    function updateChessStatus() {
-      const statusEl = document.getElementById('chess-status');
+    function computeStatusString() {
       const whiteMoves = getAllLegalMoves(chessState, 'w');
       const blackMoves = getAllLegalMoves(chessState, 'b');
 
       if (chessState.turn === 'w' && whiteMoves.length === 0) {
         gameOver = true;
-        statusEl.textContent = isInCheck(chessState.board, 'w')
-          ? 'Checkmate — Bot wins. Click New Game to play again.'
-          : 'Stalemate — Draw game. Click New Game to play again.';
-        return;
+        return isInCheck(chessState.board, 'w')
+          ? 'Checkmate — Black wins. Click New Game.'
+          : 'Stalemate — Draw. Click New Game.';
       }
       if (chessState.turn === 'b' && blackMoves.length === 0) {
         gameOver = true;
-        statusEl.textContent = isInCheck(chessState.board, 'b')
-          ? 'Checkmate — You win! Click New Game for another round.'
-          : 'Stalemate — Draw game. Click New Game to play again.';
-        return;
+        return isInCheck(chessState.board, 'b')
+          ? 'Checkmate — White wins. Click New Game.'
+          : 'Stalemate — Draw. Click New Game.';
       }
 
       gameOver = false;
       const chk = isInCheck(chessState.board, chessState.turn) ? ' • CHECK!' : '';
-      statusEl.textContent = (chessState.turn === 'w' ? 'Your turn (White)' : 'Bot thinking (Black)') + chk;
+      if (gameMode === 'bot') {
+        return (chessState.turn === 'w' ? 'Your turn (White)' : 'Bot thinking (Black)') + chk;
+      }
+      if (gameMode === 'local') {
+        return (chessState.turn === 'w' ? 'White to move (Same Screen)' : 'Black to move (Same Screen)') + chk;
+      }
+      const turnLabel = chessState.turn === 'w' ? 'White' : 'Black';
+      const youTag = chessState.turn === onlineRole ? ' (Your turn)' : ' (Waiting for friend)';
+      return `Room ${activeRoomCode || '—'} • ${turnLabel} to move${youTag}${chk}`;
+    }
+
+    function updateChessStatus() {
+      document.getElementById('chess-status').textContent = computeStatusString();
     }
 
     function renderChessBoard() {
@@ -840,10 +904,127 @@
       updateChessStatus();
     }
 
-    function onSquareClick(r, c) {
-      if (gameOver || chessState.turn !== 'w') return;
+    async function syncRoomState() {
+      if (!db || gameMode !== 'room' || !activeRoomCode) return;
+      try {
+        await db.from('chess_games').update({
+          game_state: chessState,
+          status_text: computeStatusString(),
+          updated_at: new Date().toISOString()
+        }).eq('room_code', activeRoomCode);
+      } catch {}
+    }
 
+    function subscribeToRoom(code) {
+      if (!db || !db.channel) return;
+      if (roomChannel) {
+        db.removeChannel(roomChannel);
+        roomChannel = null;
+      }
+      roomChannel = db.channel('room-' + code)
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'chess_games', filter: `room_code=eq.${code}` },
+          (payload) => {
+            if (payload.new && payload.new.game_state && gameMode === 'room') {
+              chessState = payload.new.game_state;
+              selectedSq = null;
+              legalTargets = [];
+              renderChessBoard();
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function createRoom() {
+      const input = document.getElementById('room-code-input');
+      let code = input.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!code) {
+        code = 'SABS-' + Math.floor(100 + Math.random() * 900);
+        input.value = code;
+      }
+      if (!db) {
+        document.getElementById('room-info').textContent = 'Supabase client unavailable.';
+        return;
+      }
+      chessState = initialChessState();
+      historyStack = [];
+      selectedSq = null;
+      legalTargets = [];
+      gameOver = false;
+      activeRoomCode = code;
+      onlineRole = 'w';
+      document.getElementById('chess-side-label').textContent = `ROOM ${code} (WHITE)`;
+
+      const { error } = await db.from('chess_games').insert([{
+        room_code: code,
+        game_state: chessState,
+        status_text: computeStatusString()
+      }]);
+      if (error) {
+        document.getElementById('room-info').textContent = error.message;
+        return;
+      }
+      subscribeToRoom(code);
+      document.getElementById('room-info').textContent = `Created room ${code} as White. Share code ${code} with your friend.`;
+      renderChessBoard();
+    }
+
+    async function joinRoom() {
+      const input = document.getElementById('room-code-input');
+      const code = input.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!code) {
+        document.getElementById('room-info').textContent = 'Enter a room code first.';
+        return;
+      }
+      if (!db) {
+        document.getElementById('room-info').textContent = 'Supabase client unavailable.';
+        return;
+      }
+      const { data, error } = await db.from('chess_games').select('*').eq('room_code', code).single();
+      if (error || !data) {
+        document.getElementById('room-info').textContent = 'Room not found. Check the code or create it.';
+        return;
+      }
+      chessState = data.game_state;
+      historyStack = [];
+      selectedSq = null;
+      legalTargets = [];
+      gameOver = false;
+      activeRoomCode = code;
+      onlineRole = 'b';
+      document.getElementById('chess-side-label').textContent = `ROOM ${code} (BLACK)`;
+      subscribeToRoom(code);
+      document.getElementById('room-info').textContent = `Joined room ${code} as Black.`;
+      renderChessBoard();
+    }
+
+    function setGameMode(nextMode) {
+      gameMode = nextMode;
+      document.getElementById('mode-bot').classList.toggle('active', nextMode === 'bot');
+      document.getElementById('mode-local').classList.toggle('active', nextMode === 'local');
+      document.getElementById('mode-room').classList.toggle('active', nextMode === 'room');
+      document.getElementById('room-box').classList.toggle('active', nextMode === 'room');
+
+      if (nextMode === 'bot') {
+        document.getElementById('chess-side-label').textContent = 'WHITE VS BOT';
+      } else if (nextMode === 'local') {
+        document.getElementById('chess-side-label').textContent = '2P SAME SCREEN';
+      } else {
+        document.getElementById('chess-side-label').textContent = activeRoomCode ? `ROOM ${activeRoomCode}` : 'ONLINE ROOM';
+      }
+      resetChess();
+    }
+
+    async function onSquareClick(r, c) {
+      if (gameOver) return;
+      if (gameMode === 'bot' && chessState.turn !== 'w') return;
+      if (gameMode === 'room' && (!activeRoomCode || chessState.turn !== onlineRole)) return;
+
+      const activeColor = chessState.turn;
       const hitMove = legalTargets.find(t => t.r === r && t.c === c);
+
       if (selectedSq && hitMove) {
         historyStack.push(cloneState(chessState));
         chessState = applyMove(chessState, selectedSq.r, selectedSq.c, hitMove);
@@ -851,7 +1032,12 @@
         legalTargets = [];
         renderChessBoard();
 
-        if (!gameOver && chessState.turn === 'b') {
+        if (gameMode === 'room') {
+          await syncRoomState();
+          return;
+        }
+
+        if (gameMode === 'bot' && !gameOver && chessState.turn === 'b') {
           setTimeout(() => {
             const botMove = chooseBotMove(chessState);
             if (botMove) {
@@ -864,7 +1050,7 @@
       }
 
       const piece = chessState.board[r][c];
-      if (piece && piece[0] === 'w') {
+      if (piece && piece[0] === activeColor) {
         selectedSq = { r, c };
         legalTargets = getLegalMovesForSquare(chessState, r, c);
       } else {
@@ -874,22 +1060,28 @@
       renderChessBoard();
     }
 
-    function resetChess() {
+    async function resetChess() {
       chessState = initialChessState();
       historyStack = [];
       selectedSq = null;
       legalTargets = [];
       gameOver = false;
       renderChessBoard();
+      if (gameMode === 'room' && activeRoomCode) {
+        await syncRoomState();
+      }
     }
 
-    function undoChessMove() {
+    async function undoChessMove() {
       if (!historyStack.length) return;
       chessState = historyStack.pop();
       selectedSq = null;
       legalTargets = [];
       gameOver = false;
       renderChessBoard();
+      if (gameMode === 'room' && activeRoomCode) {
+        await syncRoomState();
+      }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
