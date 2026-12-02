@@ -14,6 +14,7 @@
       --surface: #FFFFFF;
       --ink: #18181B;
       --muted: #52525B;
+      --subtle: #71717A;
       --border: #E4E4E7;
       --accent: #14532D;
       --accent-hover: #166534;
@@ -27,13 +28,51 @@
       line-height: 1.6;
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .nav-bar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .brand-link {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+    main {
+      flex: 1;
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 32px 24px;
     }
     .card {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 4px;
@@ -91,19 +130,31 @@
       color: var(--muted);
       margin-top: 4px;
     }
-    button[type="submit"] {
+    .btn {
       width: 100%;
-      padding: 11px;
+      padding: 11px 14px;
       border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
       border: 1px solid var(--accent);
       background: var(--accent);
       color: #FFFFFF;
-      font-size: 0.92rem;
-      font-weight: 500;
-      cursor: pointer;
       margin-top: 4px;
     }
-    button[type="submit"]:hover { background: var(--accent-hover); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      margin-top: 10px;
+    }
+    .btn-secondary:hover { border-color: var(--ink); }
     .msg {
       margin-top: 14px;
       padding: 10px 12px;
@@ -113,60 +164,168 @@
     }
     .msg.ok { display: block; background: var(--accent-soft); color: var(--accent); border: 1px solid #BBF7D0; }
     .msg.err { display: block; background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+    .member-panel {
+      display: none;
+    }
+    .member-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #BBF7D0;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+    .member-meta {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px;
+      margin: 14px 0 18px;
+      font-size: 0.88rem;
+    }
+    .member-meta p { margin-bottom: 6px; }
+    .member-meta p:last-child { margin-bottom: 0; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>SABS Hub Access</h1>
-    <p class="sub">Verified JKUAT student email required (<strong>@students.jkuat.ac.ke</strong>).</p>
-
-    <div class="tabs">
-      <button type="button" id="tab-signin" class="tab active" onclick="switchMode('signin')">Sign In</button>
-      <button type="button" id="tab-signup" class="tab" onclick="switchMode('signup')">Sign Up</button>
+  <header>
+    <div class="nav-bar">
+      <a href="index.html" class="brand-link">SABS Hub</a>
+      <nav aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="guides.html">Guides &amp; Vault</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="login.html" class="active">Sign In</a>
+      </nav>
     </div>
+  </header>
 
-    <form id="jkuat-auth-form" onsubmit="handleSubmit(event)">
-      <div class="field" id="name-wrap" style="display: none;">
-        <label for="full-name">Full Name</label>
-        <input type="text" id="full-name" placeholder="e.g., Charles Onyancha" />
+  <main>
+    <div class="card">
+      <div id="member-panel" class="member-panel">
+        <span id="member-badge" class="member-badge">Verified JKUAT Member</span>
+        <h1>Active Student Session</h1>
+        <p class="sub">Your SABS Hub account is active and linked to your session.</p>
+
+        <div class="member-meta">
+          <p><strong>Name:</strong> <span id="member-name">JKUAT Student</span></p>
+          <p><strong>Reg. No.:</strong> <span id="member-reg">—</span></p>
+          <p><strong>Email:</strong> <span id="member-email">—</span></p>
+        </div>
+
+        <a href="index.html" class="btn btn-primary">Go to SABS Hub Home &amp; Archive →</a>
+        <a href="guides.html" class="btn btn-secondary">Open Guides &amp; Resource Drive</a>
+        <button type="button" id="signout-btn" class="btn btn-secondary" onclick="handleSignOut()">Sign Out</button>
       </div>
 
-      <div class="field" id="reg-wrap" style="display: none;">
-        <label for="reg-no">JKUAT Registration Number</label>
-        <input type="text" id="reg-no" placeholder="e.g., ENG221-0000/2023" />
-      </div>
+      <div id="auth-panel">
+        <h1>SABS Hub Access</h1>
+        <p class="sub">Verified JKUAT student email required (<strong>@students.jkuat.ac.ke</strong>).</p>
 
-      <div class="field">
-        <label for="jkuat-email">JKUAT Student Email</label>
-        <input
-          type="email"
-          id="jkuat-email"
-          required
-          pattern=".+@students\.jkuat\.ac\.ke$"
-          placeholder="name@students.jkuat.ac.ke"
-        />
-        <div class="hint">Must end with @students.jkuat.ac.ke and confirm via inbox link/code.</div>
-      </div>
+        <div class="tabs">
+          <button type="button" id="tab-signin" class="tab active" onclick="switchMode('signin')">Sign In</button>
+          <button type="button" id="tab-signup" class="tab" onclick="switchMode('signup')">Sign Up</button>
+        </div>
 
-      <div class="field">
-        <label for="password">Password</label>
-        <input type="password" id="password" minlength="6" required placeholder="Minimum 6 characters" />
-      </div>
+        <form id="jkuat-auth-form" onsubmit="handleSubmit(event)">
+          <div class="field" id="name-wrap" style="display: none;">
+            <label for="full-name">Full Name</label>
+            <input type="text" id="full-name" placeholder="e.g., Charles Onyancha" />
+          </div>
 
-      <button type="submit" id="submit-btn">Sign In</button>
-      <div id="status-msg" class="msg"></div>
-    </form>
-  </div>
+          <div class="field" id="reg-wrap" style="display: none;">
+            <label for="reg-no">JKUAT Registration Number</label>
+            <input type="text" id="reg-no" placeholder="e.g., ENG221-0000/2023" />
+          </div>
+
+          <div class="field">
+            <label for="jkuat-email">JKUAT Student Email</label>
+            <input
+              type="email"
+              id="jkuat-email"
+              required
+              pattern=".+@students\.jkuat\.ac\.ke$"
+              placeholder="name@students.jkuat.ac.ke"
+            />
+            <div class="hint">Must end with @students.jkuat.ac.ke and confirm via inbox link/code.</div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" minlength="6" required placeholder="Minimum 6 characters" />
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn-primary">Sign In</button>
+          <div id="status-msg" class="msg"></div>
+        </form>
+      </div>
+    </div>
+  </main>
 
   <script>
     const SUPABASE_URL = 'https://dobxghohnftalruheykh.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_tsNNxphIzKuE-xqXZcH7Fw_B2Uw7jmN';
+    const REDIRECT_URL = 'https://richywriters-del.github.io/sabs-hub/login.html';
     const db = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     let mode = 'signin';
 
     function isValidJkuatStudentEmail(email) {
       return /^[^\s@]+@students\.jkuat\.ac\.ke$/i.test(String(email || '').trim());
+    }
+
+    function showMemberView(user) {
+      if (!user || !user.email) return;
+      const isJkuat = isValidJkuatStudentEmail(user.email);
+      const meta = user.user_metadata || {};
+
+      document.getElementById('auth-panel').style.display = 'none';
+      document.getElementById('member-panel').style.display = 'block';
+
+      const badge = document.getElementById('member-badge');
+      badge.textContent = isJkuat ? 'Verified JKUAT Member' : 'Signed-In Member';
+      badge.style.background = isJkuat ? '#F0FDF4' : '#F4F4F5';
+      badge.style.color = isJkuat ? '#14532D' : '#3F3F46';
+      badge.style.borderColor = isJkuat ? '#BBF7D0' : '#E4E4E7';
+
+      document.getElementById('member-name').textContent = meta.full_name || user.email.split('@')[0];
+      document.getElementById('member-reg').textContent = meta.reg_number || 'Not provided';
+      document.getElementById('member-email').textContent = user.email;
+    }
+
+    function showAuthView() {
+      document.getElementById('member-panel').style.display = 'none';
+      document.getElementById('auth-panel').style.display = 'block';
+    }
+
+    async function checkExistingSession() {
+      if (!db || !db.auth) return;
+      try {
+        const { data } = await db.auth.getSession();
+        if (data?.session?.user) {
+          showMemberView(data.session.user);
+        }
+      } catch {}
+    }
+
+    if (db && db.auth) {
+      db.auth.onAuthStateChange((_event, session) => {
+        if (session?.user) {
+          if (window.location.hash && window.location.hash.includes('access_token')) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+          showMemberView(session.user);
+        } else {
+          showAuthView();
+        }
+      });
     }
 
     function switchMode(nextMode) {
@@ -221,7 +380,7 @@
             email,
             password,
             options: {
-              emailRedirectTo: 'https://richywriters-del.github.io/sabs-hub/login.html',
+              emailRedirectTo: REDIRECT_URL,
               data: {
                 full_name: fullName,
                 reg_number: regNo,
@@ -232,20 +391,23 @@
           });
           if (error) throw error;
 
-          if (data?.user && !data.session) {
-            showMessage('Verification link/code sent to ' + email + '. Confirm it in your JKUAT email to activate your account.', true);
+          if (data?.session?.user) {
+            showMemberView(data.session.user);
           } else {
-            showMessage('JKUAT student account created and verified.', true);
+            showMessage('Verification link sent to ' + email + '. Open it in your JKUAT inbox to activate your account.', true);
           }
         } else {
           const { data, error } = await db.auth.signInWithPassword({ email, password });
           if (error) throw error;
 
-          if (!data?.user?.email_confirmed_at) {
-            showMessage('Please verify your @students.jkuat.ac.ke email inbox before signing in.', false);
+          if (data?.user && !data.user.email_confirmed_at) {
+            showMessage('Please confirm your @students.jkuat.ac.ke email inbox before signing in.', false);
             return;
           }
-          showMessage('Signed in as verified JKUAT student (' + email + ').', true);
+
+          if (data?.user) {
+            showMemberView(data.user);
+          }
         }
       } catch (err) {
         showMessage(err.message || 'Authentication failed.', false);
@@ -254,6 +416,16 @@
         btn.textContent = mode === 'signup' ? 'Create Student Account' : 'Sign In';
       }
     }
+
+    async function handleSignOut() {
+      if (db && db.auth) {
+        await db.auth.signOut();
+      }
+      showAuthView();
+      hideMessage();
+    }
+
+    window.addEventListener('DOMContentLoaded', checkExistingSession);
   </script>
 </body>
 </html>
