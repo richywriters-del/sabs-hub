@@ -303,6 +303,16 @@
       border-color: var(--ink);
     }
 
+    .search-input {
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink);
+      min-width: 220px;
+    }
+
     .archive-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
@@ -708,7 +718,16 @@
           <button type="button" class="tab-btn" onclick="filterDept('Construction Management', this)">Construction Management</button>
           <button type="button" class="tab-btn" onclick="filterDept('Landscape & Real Estate', this)">Landscape &amp; Real Estate</button>
         </div>
-        <span id="sync-label" class="mono" style="font-size: 0.75rem; color: var(--subtle);">Syncing index...</span>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <input
+            type="search"
+            id="archive-search"
+            class="search-input"
+            placeholder="Search title, scale, or author..."
+            oninput="renderArchive()"
+          />
+          <span id="sync-label" class="mono" style="font-size: 0.75rem; color: var(--subtle);">Syncing index...</span>
+        </div>
       </div>
 
       <div class="archive-grid" id="archive-grid"></div>
@@ -742,7 +761,6 @@
     </p>
   </footer>
 
-  <!-- Full-Screen Architectural Drawing / Model Lightbox -->
   <div id="drawing-lightbox" class="lightbox" role="dialog" aria-modal="true" onclick="if(event.target===this) closeLightbox()">
     <div class="lightbox-inner">
       <div class="lightbox-bar">
@@ -755,7 +773,6 @@
     </div>
   </div>
 
-  <!-- Studio Dossier Submission Modal -->
   <div id="submit-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
     <div class="modal-panel">
       <div class="modal-top">
@@ -929,13 +946,27 @@
 
     function renderArchive() {
       const grid = document.getElementById('archive-grid');
-      const all = [...liveRows, ...editorialSeeds].filter(item =>
-        activeDept === 'All' || item.department === activeDept
-      );
+      const query = (document.getElementById('archive-search')?.value || '').trim().toLowerCase();
+
+      const all = [...liveRows, ...editorialSeeds].filter(item => {
+        const deptMatch = activeDept === 'All' || item.department === activeDept;
+        if (!deptMatch) return false;
+        if (!query) return true;
+        const haystack = [
+          item.title,
+          item.student_name,
+          item.department,
+          item.year_level,
+          item.scale_std,
+          item.description
+        ].join(' ').toLowerCase();
+        return haystack.includes(query);
+      });
+
       const voted = getVotes();
 
       if (!all.length) {
-        grid.innerHTML = '<p style="color: var(--muted);">No dossiers archived under this discipline yet.</p>';
+        grid.innerHTML = '<p style="color: var(--muted);">No matching dossiers found.</p>';
         return;
       }
 
@@ -952,7 +983,7 @@
             <div>
               ${item.image_url ? `
                 <div class="dossier-media" onclick="openLightbox('${esc(item.image_url)}', '${esc(item.title)}')">
-                  <img src="${esc(item.image_url)}" alt="${esc(item.title)}" onerror="this.parentElement.style.display='none'" />
+                  <img src="${esc(item.image_url)}" alt="${esc(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'" />
                   <span class="inspect-tag">Inspect Plate</span>
                 </div>
               ` : ''}
@@ -1029,6 +1060,7 @@
       const student_name = document.getElementById('inp-author').value.trim();
       const department = document.getElementById('inp-dept').value;
       const year_level = document.getElementById('inp-year').value.trim() || 'SABS Cohort';
+      const scale_std = document.getElementById('inp-scale').value.trim() || 'Studio Dossier';
       const description = document.getElementById('inp-desc').value.trim();
       const file = document.getElementById('inp-file').files[0];
 
@@ -1057,6 +1089,7 @@
           student_name,
           department,
           year_level,
+          scale_std,
           description,
           image_url,
           votes: 1
